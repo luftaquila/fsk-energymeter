@@ -1,65 +1,94 @@
-name: Build PCB
+name: Check and export hardware
 
 on:
   push:
     branches:
       - '**'
     paths:
-      - 'device/hardware/**'
+      - 'device/common/hardware/**'
+      - 'device/main/hardware/**'
+      - '.github/workflows/kicad.yml'
   workflow_call:
   workflow_dispatch:
-  
+
+permissions:
+  contents: read
+
 jobs:
-  build-pcb:
-    runs-on: ubuntu-latest
+  schematic:
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          sudo add-apt-repository ppa:kicad/kicad-8.0-releases
+
+      - &install-kicad
+        name: Install KiCad 10 and SVG renderer
+        run: |
+          sudo add-apt-repository --yes ppa:kicad/kicad-10.0-releases
           sudo apt-get update
-      - uses: awalsh128/cache-apt-pkgs-action@latest
-        with:
-          packages: kicad imagemagick
-          version: 1.0
-
-      - name: Test schematic ERC and PCB DRC
-        run: |
-          cd device/hardware
+          sudo apt-get install --yes --no-install-recommends kicad kicad-symbols kicad-footprints librsvg2-bin
+          mkdir -p "$HOME/.config/kicad/10.0"
+          cp /usr/share/kicad/template/sym-lib-table "$HOME/.config/kicad/10.0/sym-lib-table"
+          cp /usr/share/kicad/template/fp-lib-table "$HOME/.config/kicad/10.0/fp-lib-table"
           kicad-cli --version
-          kicad-cli sch erc -o fsk-energymeter-erc.rpt --severity-error --severity-warning --exit-code-violations fsk-energymeter.kicad_sch
-          cat fsk-energymeter-erc.rpt
-          # skip DRC due to symbol library error. will be fixed in the future
-          # kicad-cli pcb drc -o fsk-energymeter-drc.rpt --schematic-parity --severity-error --severity-warning --exit-code-violations fsk-energymeter.kicad_pcb
-          # cat fsk-energymeter-drc.rpt
 
-      - if: ${{ failure() }}
+      - name: Export schematic and netlist
         run: |
-          echo "##### ERC REPORT #####"
-          cat device/hardware/fsk-energymeter-erc.rpt
-          # echo "##### DRC REPORT #####"
-          # cat device/hardware/fsk-energymeter-drc.rpt
-
-      - name: Build PCB schematic, artwork and 3d models
-        run: |
-          sudo apt-get install imagemagick
-          npm i -g svgexport
           mkdir -p kicad
-          kicad-cli sch export svg device/hardware/fsk-energymeter.kicad_sch -o kicad --exclude-drawing-sheet --no-background-color
-          kicad-cli pcb export svg device/hardware/fsk-energymeter.kicad_pcb -o kicad/fsk-energymeter-artwork.svg --layers "B.Cu,F.Cu,F.Silkscreen,B.Silkscreen,User.Drawings,Edge.Cuts" --exclude-drawing-sheet
-          svgexport kicad/fsk-energymeter.svg kicad/fsk-energymeter-schematic-transparent.png 8000:
-          convert kicad/fsk-energymeter-schematic-transparent.png -trim -bordercolor transparent -border 100x100 kicad/fsk-energymeter-schematic-transparent.png
-          svgexport kicad/fsk-energymeter.svg kicad/fsk-energymeter-schematic.png 8000: "svg{background:white;}"
-          convert kicad/fsk-energymeter-schematic.png -trim -bordercolor white -border 100x100 kicad/fsk-energymeter-schematic.png
-          mv kicad/fsk-energymeter.svg fsk-energymeter-schematic.svg
-          svgexport kicad/fsk-energymeter-artwork.svg kicad/fsk-energymeter-artwork-transparent.png 8000:
-          convert kicad/fsk-energymeter-artwork-transparent.png -trim -bordercolor transparent -border 100x100 kicad/fsk-energymeter-artwork-transparent.png
-          svgexport kicad/fsk-energymeter-artwork.svg kicad/fsk-energymeter-artwork.png 8000: "svg{background:#001023;}"
-          convert kicad/fsk-energymeter-artwork.png -trim -bordercolor "#001023" -border 100x100 kicad/fsk-energymeter-artwork.png
-          kicad-cli pcb export step -o kicad/fsk-energymeter-3d.stp --include-tracks device/hardware/fsk-energymeter.kicad_pcb
-          kicad-cli pcb export vrml -o kicad/fsk-energymeter-3d.wrl device/hardware/fsk-energymeter.kicad_pcb
-          cp -r device/hardware/jlcpcb/production_files kicad/gerbers
+          kicad-cli sch export svg device/main/hardware/fsk-energymeter-main.kicad_sch -o kicad/ --no-background-color
+          kicad-cli sch export netlist device/main/hardware/fsk-energymeter-main.kicad_sch --format kicadxml -o kicad/fsk-energymeter-main.net.xml
+          rsvg-convert --background-color white --width 8000 kicad/fsk-energymeter-main.svg -o kicad/fsk-energymeter-main-schematic.png
+
+      - name: Check schematic ERC
+        run: |
+          kicad-cli sch erc device/main/hardware/fsk-energymeter-main.kicad_sch --format json --severity-error --severity-warning --exit-code-violations -o kicad/fsk-energymeter-main-erc.json
+
+      # Preserve diagnostics and previews even when ERC reports violations.
+      # ERC failures remain failures; no exclusions or severity overrides are added.
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: fsk-energymeter-main-schematic
+          path: kicad/
+          if-no-files-found: error
+
+  pcb:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - *install-kicad
+
+      - name: Check PCB routing and schematic parity
+        run: |
+          mkdir -p kicad-pcb
+          kicad-cli pcb drc device/main/hardware/fsk-energymeter-main.kicad_pcb --refill-zones --schematic-parity --format json -o kicad-pcb/drc.json
+          python3 - <<'PY'
+          import json
+          from collections import Counter
+          report = json.load(open("kicad-pcb/drc.json"))
+          errors = [v for v in report["violations"] if v["severity"] == "error"]
+          print("All DRC findings:", Counter((v["severity"], v["type"]) for v in report["violations"]))
+          print("Unconnected:", len(report["unconnected_items"]))
+          print("Schematic parity:", len(report["schematic_parity"]))
+          raise SystemExit(bool(errors or report["unconnected_items"] or report["schematic_parity"]))
+          PY
+
+      # The KiCad package installs pcbnew for Ubuntu's system Python.
+      - name: Check pad-to-pad length matching
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p kicad-pcb
+          /usr/bin/python3 device/common/hardware/tools/check_routing_lengths.py --json kicad-pcb/lengths.json
+
+      - name: Export PCB views
+        if: ${{ always() }}
+        run: |
+          kicad-cli pcb export svg device/main/hardware/fsk-energymeter-main.kicad_pcb --layers F.Cu,F.Silkscreen,Edge.Cuts --mode-single --fit-page-to-board --exclude-drawing-sheet -o kicad-pcb/top.svg
+          kicad-cli pcb export svg device/main/hardware/fsk-energymeter-main.kicad_pcb --layers B.Cu,Edge.Cuts --mode-single --fit-page-to-board --exclude-drawing-sheet -o kicad-pcb/bottom.svg
 
       - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
         with:
-          name: fsk-energymeter-pcb
-          path: kicad
+          name: fsk-energymeter-main-pcb
+          path: kicad-pcb/
+          if-no-files-found: error

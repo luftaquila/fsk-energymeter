@@ -5,7 +5,7 @@ on:
     branches:
       - '**'
     paths:
-      - 'device/firmware/**'
+      - 'device/main/firmware/**'
   workflow_call:
   workflow_dispatch:
   
@@ -35,26 +35,26 @@ jobs:
 
       - name: build firmware
         run: |
-          cd device/firmware
+          cd device/main/firmware
 
           mkdir -p actions/release
-          make GCC_PATH=../../toolchain/arm-none-eabi/bin
+          make GCC_PATH=../../../toolchain/arm-none-eabi/bin
           for file in build/firmware.*; do mv "$file" "${file/firmware./firmware-release.}"; done
           mv build/firmware-release.* actions/release
 
           make clean
           mkdir -p actions/debug
-          make GCC_PATH=../../toolchain/arm-none-eabi/bin DEBUG=1
+          make GCC_PATH=../../../toolchain/arm-none-eabi/bin DEBUG=1
           for file in build/firmware.*; do mv "$file" "${file/firmware./firmware-debug.}"; done
           mv build/firmware-debug.* actions/debug
 
           sed -i '$d' fsk-energymeter.cfg && echo 'program ./release/firmware-release.elf verify reset exit' >> fsk-energymeter.cfg
           cp fsk-energymeter.cfg actions
 
-          cd ../../.github/assets
-          cp flash.ps1 flash.bat ../../device/firmware/actions
+          cd ../../../.github/assets
+          cp flash.ps1 flash.bat ../../device/main/firmware/actions
 
       - uses: actions/upload-artifact@v4
         with:
           name: fsk-energymeter-firmware
-          path: device/firmware/actions
+          path: device/main/firmware/actions

@@ -1,0 +1,173 @@
+(footprint "LM46002_PWP0016G"
+  (version 20241229)
+  (generator "kicad-mcp")
+  (generator_version "9.0")
+  (layer "F.Cu")
+  (attr smd)
+  (descr "TI SNVSA13C PWP0016G board layout: pad17 copper3.4x5, mask/paste2.41x3.29 for0.127mm stencil; thermal vias pending PCB layout")
+
+  (property "Reference" "REF**" (at 0 -3.5 0)
+    (layer "F.SilkS")
+    (uuid "e4b6365f-8734-4ecd-8b01-6df486bb5830")
+    (effects (font (size 1 1) (thickness 0.15)))
+  )
+  (property "Value" "LM46002_PWP0016G" (at 0 3.5 0)
+    (layer "F.Fab")
+    (uuid "6bf77ab3-68de-4f7b-b672-bbe96111126b")
+    (effects (font (size 1 1) (thickness 0.15)))
+  )
+  (property "Datasheet" "" (at 0 0 0)
+    (layer "F.Fab")
+    (uuid "93ce16cb-f3dd-4a18-a6fc-29e8fd2afb39")
+    (effects (font (size 1 1) (thickness 0.15)))
+  )
+
+  (fp_rect
+    (start -3.9 -2.9)
+    (end 3.9 2.9)
+    (stroke (width 0.05) (type default))
+    (fill none)
+    (layer "F.CrtYd")
+    (uuid "7ce7b1f2-7f1b-4fae-92ff-faa754e149c7")
+  )
+
+  (fp_rect
+    (start -2.2 -2.5)
+    (end 2.2 2.5)
+    (stroke (width 0.1) (type default))
+    (fill none)
+    (layer "F.Fab")
+    (uuid "e799f31b-1ed9-4491-b5b9-51b00082e381")
+  )
+
+  (pad "1" smd rect
+    (at -2.9 -2.275)
+    (size 1.5 0.45)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "0b5d985a-84e5-4aa4-b9ba-9eec3e95e1d5")
+  )
+
+  (pad "2" smd rect
+    (at -2.9 -1.625)
+    (size 1.5 0.45)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "aebe6630-0cc8-455e-9974-3e90f59c8217")
+  )
+
+  (pad "3" smd rect
+    (at -2.9 -0.975)
+    (size 1.5 0.45)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "80125fe1-f92f-44ba-8562-e7abb81f9b8e")
+  )
+
+  (pad "4" smd rect
+    (at -2.9 -0.325)
+    (size 1.5 0.45)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "408c97b4-d8be-4e06-a81b-8bbbefd0a04e")
+  )
+
+  (pad "5" smd rect
+    (at -2.9 0.325)
+    (size 1.5 0.45)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "ff492dc9-3eb4-4f27-905e-4f4e36328fd1")
+  )
+
+  (pad "6" smd rect
+    (at -2.9 0.975)
+    (size 1.5 0.45)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "16afe195-90fc-41d6-a9db-2bbfb21e9cc3")
+  )
+
+  (pad "7" smd rect
+    (at -2.9 1.625)
+    (size 1.5 0.45)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "3d1a0465-8c5e-4590-ad6e-8e4b8859e824")
+  )
+
+  (pad "8" smd rect
+    (at -2.9 2.275)
+    (size 1.5 0.45)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "ade50944-7032-46a8-a326-a858b617cf97")
+  )
+
+  (pad "9" smd rect
+    (at 2.9 2.275)
+    (size 1.5 0.45)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "c26a8d74-8449-45b5-af05-7f160b83b751")
+  )
+
+  (pad "10" smd rect
+    (at 2.9 1.625)
+    (size 1.5 0.45)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "a3058f5d-72ab-46ab-9748-d954a8fd0a8b")
+  )
+
+  (pad "11" smd rect
+    (at 2.9 0.975)
+    (size 1.5 0.45)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "b01eff6b-b468-453b-8c50-7a8bedcd825e")
+  )
+
+  (pad "12" smd rect
+    (at 2.9 0.325)
+    (size 1.5 0.45)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "fd74565d-4405-49d6-af6f-b889d8facd27")
+  )
+
+  (pad "13" smd rect
+    (at 2.9 -0.325)
+    (size 1.5 0.45)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "ea2bf9ac-14b5-464a-8995-807177ed7efe")
+  )
+
+  (pad "14" smd rect
+    (at 2.9 -0.975)
+    (size 1.5 0.45)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "8d176e3b-5d5b-445e-a8b8-f0fc4ad55308")
+  )
+
+  (pad "15" smd rect
+    (at 2.9 -1.625)
+    (size 1.5 0.45)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "c3a482ae-e630-4a68-b9dc-3fd39ffa449a")
+  )
+
+  (pad "16" smd rect
+    (at 2.9 -2.275)
+    (size 1.5 0.45)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "dbb2101b-61e4-4765-99bb-412fd7b1f063")
+  )
+
+  (pad "17" smd rect
+    (at 0 0)
+    (size 3.4 5)
+    (layers "F.Cu")
+    (uuid "7430c22d-e625-44d2-aa27-ac53d72b4fa4")
+  )
+
+  (pad "17" smd rect
+    (at 0 0)
+    (size 2.41 3.29)
+    (layers "F.Cu" "F.Mask" "F.Paste")
+    (uuid "c3136aa1-a6d7-4628-87b9-329e74434cd5")
+  )
+	(model "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm.step"
+		(offset (xyz 0 0 0))
+		(scale (xyz 1 1 1))
+		(rotate (xyz 0 0 0))
+	)
+)

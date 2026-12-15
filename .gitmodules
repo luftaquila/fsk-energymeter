@@ -1,5 +1,5 @@
-[submodule "device/firmware/tinyusb"]
-	path = device/firmware/tinyusb
+[submodule "device/main/firmware/tinyusb"]
+	path = device/main/firmware/tinyusb
 	url = https://github.com/hathach/tinyusb.git
 [submodule "viewer/src/lib/uplot"]
 	path = viewer/src/lib/uplot

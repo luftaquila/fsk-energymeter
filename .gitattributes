@@ -1,0 +1,3 @@
+# Preserve manufacturer CAD exports byte-for-byte.
+*.stp binary
+*.step binary

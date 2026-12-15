@@ -1,0 +1,103 @@
+(footprint "RV-8263-C8"
+  (version 20241229)
+  (generator "kicad-mcp")
+  (generator_version "9.0")
+  (layer "F.Cu")
+  (attr smd)
+  (descr "Micro Crystal application manual Rev1.2 Sep2026 section8.1; top PCB view, pad1 lower-left; 0.27x0.7 pads, 0.54 pitch, row centres1.0")
+
+  (property "Reference" "REF**" (at 0 -1.6 0)
+    (layer "F.SilkS")
+    (uuid "16498fd9-b358-4092-8175-469c27dbd5d4")
+    (effects (font (size 1 1) (thickness 0.15)))
+  )
+  (property "Value" "RV-8263-C8" (at 0 1.6 0)
+    (layer "F.Fab")
+    (uuid "3789ace5-6bd0-4db0-bfee-d37b30293428")
+    (effects (font (size 1 1) (thickness 0.15)))
+  )
+  (property "Datasheet" "" (at 0 0 0)
+    (layer "F.Fab")
+    (uuid "e87d03a7-d919-4e75-9b3d-24a2a597c86a")
+    (effects (font (size 1 1) (thickness 0.15)))
+  )
+
+  (fp_rect
+    (start -1.35 -1.1)
+    (end 1.35 1.1)
+    (stroke (width 0.05) (type default))
+    (fill none)
+    (layer "F.CrtYd")
+    (uuid "d9b4bce1-e373-448c-9917-0b7c391597b7")
+  )
+
+  (fp_rect
+    (start -1 -0.6)
+    (end 1 0.6)
+    (stroke (width 0.1) (type default))
+    (fill none)
+    (layer "F.Fab")
+    (uuid "a3efe351-f93e-4984-ad07-7663a89adac4")
+  )
+
+  (pad "1" smd rect
+    (at -0.81 0.5)
+    (size 0.27 0.7)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "7c654f60-912a-49ee-a661-ca81fca76324")
+  )
+
+  (pad "2" smd rect
+    (at -0.27 0.5)
+    (size 0.27 0.7)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "92d86f16-1a26-4449-ac71-446900d56c41")
+  )
+
+  (pad "3" smd rect
+    (at 0.27 0.5)
+    (size 0.27 0.7)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "0a753722-4ae2-4e4d-95a7-f3603ff2f9de")
+  )
+
+  (pad "4" smd rect
+    (at 0.81 0.5)
+    (size 0.27 0.7)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "0f764b60-7d6d-46ff-ada1-cef6e285aecb")
+  )
+
+  (pad "5" smd rect
+    (at 0.81 -0.5)
+    (size 0.27 0.7)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "81081a96-739f-4ef6-96fa-6d529c0344f8")
+  )
+
+  (pad "6" smd rect
+    (at 0.27 -0.5)
+    (size 0.27 0.7)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "180ae009-07b4-4756-9242-6a3b13016152")
+  )
+
+  (pad "7" smd rect
+    (at -0.27 -0.5)
+    (size 0.27 0.7)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "67148cbe-e46b-4186-bfb0-c8c7067d15b2")
+  )
+
+  (pad "8" smd rect
+    (at -0.81 -0.5)
+    (size 0.27 0.7)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (uuid "088aaf0a-b4a8-49bb-9d19-c031f61a8a9f")
+  )
+	(model "${KIPRJMOD}/libraries/parts.3dshapes/RV-8263-C8.step"
+		(offset (xyz 0 0 0))
+		(scale (xyz 1 1 1))
+		(rotate (xyz 0 0 0))
+	)
+)

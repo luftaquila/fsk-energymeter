@@ -1,0 +1,5 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "fsk-energymeter-main")(type "KiCad")(uri "${KIPRJMOD}/footprints/fsk-energymeter-main.pretty")(options "")(descr "Selected v2 project footprints and approved shunt alternative"))
+  (lib (name "fsk-energymeter-common")(type "KiCad")(uri "${KIPRJMOD}/../../common/hardware/footprints/fsk-energymeter-common.pretty")(options "")(descr "Footprints shared by the main and wireless boards"))
+)
