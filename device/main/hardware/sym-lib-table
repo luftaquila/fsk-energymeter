@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "fsk-energymeter-main")(type "KiCad")(uri "${KIPRJMOD}/libraries/fsk-energymeter-main.kicad_sym")(options "")(descr "Project symbols"))
+)

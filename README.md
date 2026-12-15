@@ -195,7 +195,7 @@ Unplug and reconnect the device to see the change after deletion.
 #### Build and upload
 
 ```sh
-cd fsk-energymeter/device/firmware
+cd fsk-energymeter/device/main/firmware
 make program  # release build
 make debug    # debug build
 ```
