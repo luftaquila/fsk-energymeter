@@ -1,0 +1,1301 @@
+# /// script
+# requires-python = ">=3.11,<3.14"
+# dependencies = ["cadquery==2.8.0", "trimesh==5.2.5"]
+# ///
+"""FSK v2 F outer screw, unpowered FDM fit prototype. Internal coordinates in mm, identical to
+KiCad STEP. Helpers take positive drawing Y, mapped to -Y in model space.
+The F1 plane is derived from the uncompressed gasket in the placed STEP.
+"""
+
+import argparse
+import hashlib
+import json
+import math
+import re
+import subprocess
+import tempfile
+import zipfile
+from pathlib import Path
+
+import cadquery as cq
+import ezdxf
+import trimesh
+
+HERE = Path(__file__).resolve().parent
+BOARD = HERE.parent / "hardware/fsk-energymeter-main.kicad_pcb"
+DEFAULT = HERE.parents[2] / "output/main/housing-v2-outer"
+SEAT = 21.99220992
+DECK = SEAT - 10.4
+LIP = SEAT - 3.2
+BOTTOM, FLOOR = -13.0, -9.8
+FRONT, REAR = 75.6, 169.6
+F1 = [(124.75, 92.5526), (124.75, 152.5474)]  # inverter, battery
+FLANGE = [(x + i, y + j) for x, y in F1 for i in (-12, 12) for j in (-12, 12)]
+
+
+def placements():
+    # Read the footprint's own (at ...), before nested property coordinates.
+    result = {}
+    for item in BOARD.read_text().split("\n\t(footprint ")[1:]:
+        at = re.search(r"\n\t\t\(at ([\d.-]+) ([\d.-]+)", item)
+        ref = re.search(r'\(property "Reference" "([^"]+)"', item)
+        if ref and at:
+            result[ref[1]] = tuple(map(float, at.groups()))
+    return result
+
+
+POS = placements()
+PCB = [POS[k] for k in ("H1", "H2", "H3")]
+# Panel and lid corner screws from the case edges. Not used by the mounting ears.
+CORNER_INSET = 4.75
+LEFT, RIGHT = 96.0, 188.0
+MOUNT_CX = (LEFT + RIGHT) / 2
+LEFT_COLUMN, RIGHT_COLUMN = LEFT + CORNER_INSET, RIGHT - CORNER_INSET
+FRONT_ROW, REAR_ROW = FRONT + CORNER_INSET, REAR - CORNER_INSET
+OUTER = (RIGHT_COLUMN, FRONT_ROW)
+SERVICE = [(RIGHT_COLUMN, REAR_ROW)]
+# A continuous section of the tray wall carries the panel and lid.
+PAD_X0, PAD_X1, PAD_FRONT = 143.65, 152.75, 159.40
+REAR_JOINT = ((PAD_X0 + PAD_X1) / 2, REAR_ROW)
+FIXED = [(LEFT_COLUMN, y) for y in (FRONT_ROW, (FRONT + REAR) / 2, REAR_ROW)] + [REAR_JOINT]
+# Straight posts merge with the R4 perimeter without projecting through it.
+M3_POST_D, M3_CLEARANCE = 8.0, 3.6
+# M3 socket head cap screws.
+HEAD_D, HEAD_H = 5.50, 3.00
+BORE_DIA, BORE_DEPTH = 6.30, 3.30
+HEAD_SEAT = SEAT - BORE_DEPTH
+HEAD_TOP = HEAD_SEAT + HEAD_H
+# Lower the ledges locally so the bore still has 1.90 mm of solid backing.
+LEDGE = SEAT - 5.20
+# ruthex RX-M3Sx4.0: min. w = 1.6 measured from the diameter 4 bore.
+LEFT_D, NOSE_D = 8.00, 7.20
+NOSE_POCKET = NOSE_D + 0.20
+OUTER_INSERT = -0.60
+OUTER_FLOOR = -8.00
+TAB = (137.1, (FRONT + REAR) / 2)
+LAND_INNER_X = 145.0  # Common inner face of the straight bearing strips and tab.
+# CNC Kitchen M3 x 3 at the panel tab only. The blind hole opens upward.
+TAB_INSERT = 3.0
+TAB_BOTTOM = LEDGE - (TAB_INSERT + 1.0)
+CELL_RADIUS = 4.75
+CELL_EDGE = POS["BT1"][0] + CELL_RADIUS
+# Match each RADLOK flange's grey margin to its own end of the case.
+# The 0.10 mm difference between the two straight runs falls inside
+# the existing tongue, so there is no step along either visible edge.
+FLANGE_HALF = 16.5
+# Common lateral gap at the panel, shared post and USB step. Bearing faces touch.
+JOINT_GAP = 0.25
+PANEL_END = 143.0
+END_MARGINS = (F1[0][1] - FLANGE_HALF - FRONT, REAR - F1[1][1] - FLANGE_HALF)
+PANEL_EDGES = tuple(
+    round(x + FLANGE_HALF + margin, 4)
+    for (x, _), margin in zip(F1, END_MARGINS, strict=True)
+)
+LID_EDGES = tuple(round(x + JOINT_GAP, 4) for x in PANEL_EDGES)
+assert POS["H3"] == (169.65, 108.7)
+PCB_SEAT, PCB_SCREW_LENGTH = 1.6012, 8
+# H1 and H2 leave 0.33 / 0.38 mm to the J4 shell and J5 pin 2 pads.
+PCB_POST_D = (6.60, 6.60, 8.00)
+PCB_PILOT_D = 2.05
+H3_PILOT_DEPTH = 9.4
+# Outside the 4.8 x 4.8 PCB chamfer. This joint clamps only the printed parts.
+OUTER_SEAT = 0.8
+# The PCB edge lies between two complete circular faces.
+PRESS_Z = 1.80
+J1_GAP = 0.20
+J1_TOP_GAP, J1_REAR_GAP = 0.30, 0.25
+# Keep the 104 x 78 vehicle drill pattern centred, with a 6 mm offset
+# from each side wall (0.5 mm beside the 11 mm tool envelope).
+MOUNT_SEAT = BOTTOM + 6.0
+EARS = [(x, y) for x in (MOUNT_CX - 52, MOUNT_CX + 52) for y in (83.55, 161.55)]
+LEDS = [POS["D6"], POS["D7"]]
+# 0.5 mm apart each way for two 0.4 mm lines between the bores, 0.2 mm out to clear the socket and H1.
+GUIDES = [(x + 0.2, y + dy) for (x, y), dy in zip(LEDS, (0.5, -0.5))]
+USB_Y, USB_Z = 146.04, 3.1812
+BACK_INNER = 166.4
+J2_RIGHT, J1_LEFT, J1_RIGHT = 149.95, 153.90, 164.90
+J2_COVER_EDGE = PANEL_END + JOINT_GAP
+# The long leg shares its J2 face with the front web, above and below the PCB.
+DIVIDER_RIGHT = 152.15
+DIVIDER_Z = 2.60
+WEB_END = 85.10
+# Centre on the locking ramp, not the asymmetric outside moulding.
+LATCH_X = {"J1": POS["J1"][0] + 2.10, "J2": POS["J2"][0]}
+J1_LATCH_WIDTH = 5.0  # Timekeeper's central slot plus 1 mm.
+J1_LATCH_TOP = PCB_SEAT + 15.0
+J2_OPEN_TOP = LEDGE  # One continuous underside from the terminal panel to the web.
+MOLEX_SHOULDER = PCB_SEAT + 10.0
+MOLEX_OPEN_TOP = MOLEX_SHOULDER + 0.50
+M3_POCKET, M4_POCKET = 4.0, 5.6  # ruthex RX-M3Sx4.0, RX-M4Sx4.0
+USB_WINDOW = (9.54, 3.76)
+USB_RADIUS = 1.80
+USB_OUTER_X, USB_WALL = 188.0, 0.80
+USB_EDGE = 186.90  # Flat 12 mm PCB extension under J4.
+USB_FACE = 188.08
+USB_POCKET_W = 12.8
+SIDE_TOP = USB_Z - 0.10
+GUIDE_SKIRT_Z = SIDE_TOP
+# name: (centres, under-head length, insert top, hole bottom)
+SHELL_FASTENERS = {
+    "M3_panel": (FIXED[:3], 12, DECK, DECK - 7.2),
+    "M3_rear": ([REAR_JOINT], 12, DECK, DECK - 7.2),
+    "M3_right": (SERVICE, 20, SIDE_TOP, SIDE_TOP - 7.2),
+    "M3_lid": ([TAB], 5, LEDGE, TAB_BOTTOM),
+    "M3_outer": ([OUTER], 25, OUTER_INSERT, OUTER_FLOOR),
+}
+LID_SCREWS = SERVICE + [REAR_JOINT, TAB, OUTER]
+SIDE_END = 160.25
+# Minimum swept volumes with the cover removed, in KiCad drawing coordinates.
+SIDE_EXITS = {
+    "BT1": (CELL_EDGE + 0.01, 205, 101.43, 110.93, 1.72, 4.31),
+    "J3": (181, 210, 116.95, 128.35, 2.10, 3.40),
+}
+# Single transition behind the card. Run level to the front corner through BT1.
+SIDE_STEP_Y = SIDE_EXITS["J3"][3] + 0.80
+ROD_D, BORE_D, ROD_LENGTH = 3.0, 3.2, 18.4
+ROD_END = SEAT - ROD_LENGTH
+GUIDE_BOTTOM = 4.8  # Clears the screw head and the card socket under the shroud.
+GUIDE_FRONT, GUIDE_REAR = min(y for _, y in GUIDES) - 2.4, max(y for _, y in GUIDES) + 2.4
+SHUNT_BASE = 6.99500992
+# Keep 0.02 mm between the cable body gauge and the metal shell.
+PLUG = (USB_FACE + 0.02, USB_FACE + 31.02, USB_Y - 7.5, USB_Y + 7.5, USB_Z - 4, USB_Z + 4)
+
+
+def block(x0, x1, y0, y1, z0, z1, r=0):
+    a = cq.Workplane("XY").box(x1 - x0, y1 - y0, z1 - z0, centered=False)
+    if r:
+        a = a.edges("|Z").fillet(r)
+    return a.val().translate((x0, -y1, z0))
+
+
+def pin(x, y, z0, z1, d):
+    return cq.Solid.makeCylinder(d / 2, z1 - z0, (x, -y, z0))
+
+
+def pattern(points, z0, z1, d):
+    return [pin(x, y, z0, z1, d) for x, y in points]
+
+
+def hexagon(x, y, z0, z1, af):
+    return (
+        cq.Workplane("XY")
+        .polygon(6, af * 2 / math.sqrt(3))
+        .extrude(z1 - z0)
+        .val()
+        .translate((x, -y, z0))
+    )
+
+
+def join(*parts):
+    return parts[0].fuse(*parts[1:]).clean()
+
+
+def subtract(part, *cuts):
+    return part.cut(*cuts).clean()
+
+
+def border(z0, z1, r=4):
+    # No connector recess. J1 and J2 stand 0.2 mm proud of the enclosure.
+    return block(LEFT, RIGHT, FRONT, REAR, z0, z1, r)
+
+
+def j1_stops():
+    # Flat lands on both sides of the locating peg. Leave the PCB unloaded.
+    return [block(x, x + 2.6, 78.25, 85.5, FLOOR, -J1_GAP)
+            for x in (154.45, 162.15)]
+
+
+def corner_support(upper):
+    """Stop at opposite faces of the PCB rather than slotting a tall post."""
+    a, b = (PRESS_Z, LIP) if upper else (FLOOR, 0)
+    return pin(*OUTER, a, b, NOSE_D)
+
+
+def counterbore(x, y):
+    return pin(x, y, HEAD_SEAT, SEAT + 1, BORE_DIA)
+
+
+def divider(front, bottom, top):
+    """Single L from the J1/J2 divider to the terminal panel, ending before U3."""
+    return (block(J2_RIGHT, DIVIDER_RIGHT, front, 125, bottom, top),
+            block(143.50, J2_RIGHT, 123.4, 125, bottom, top))
+
+
+def usb_window():
+    return (cq.Workplane("YZ", origin=(183, -USB_Y, USB_Z))
+            .rect(*USB_WINDOW).extrude(7).edges("|X").fillet(USB_RADIUS).val())
+
+
+def usb_span(x0, x1, width, low, high):
+    return block(x0, x1, USB_Y - width / 2, USB_Y + width / 2, low, high)
+
+
+def rear_pad():
+    return block(PAD_X0, PAD_X1, PAD_FRONT, REAR, FLOOR, DECK)
+
+
+def mounting_foot(x, y):
+    """Local X points out from the side wall, local Y in from the end face."""
+    # The end face wraps the R4 corner; the R3 return is tangent to the long wall.
+    plan = (
+        cq.Workplane("XY")
+        .moveTo(-4, 0)
+        .lineTo(10, 0).radiusArc((12.5, 2.5), -2.5)
+        .lineTo(12.5, 13.5).radiusArc((10, 16), -2.5)
+        .lineTo(3, 16).radiusArc((0, 19), 3)
+        .lineTo(-1, 19).lineTo(-1, 2).lineTo(-4, 2)
+        .close().extrude(14).val().translate((0, 0, BOTTOM))
+    )
+    # Two side webs drop 5 mm over 11 mm from the straight side wall.
+    seat = MOUNT_SEAT
+    slope = 5 / 11
+    roof = (
+        cq.Workplane("XZ")
+        .polyline([(-5, BOTTOM), (14, BOTTOM), (14, seat), (11, seat), (-5, seat + 16*slope)])
+        .close().extrude(-21).val()
+    )
+    # 12.2 mm between the webs, for the 0.05 mm offset of the vehicle holes.
+    recess = (
+        cq.Workplane("XY")
+        .moveTo(0, 4.9).radiusArc((3, 1.9), -3)
+        .lineTo(14, 1.9).lineTo(14, 14.1)
+        .lineTo(2, 14.1).radiusArc((0, 16.1), 2)
+        .close().extrude(10).val().translate((0, 0, seat))
+    )
+    foot = plan.intersect(roof).cut(recess).clean()
+    front = y < (FRONT + REAR) / 2
+    if x < LEFT:
+        foot = foot.mirror("YZ")
+    if front:
+        foot = foot.mirror("XZ")
+    return foot.translate((LEFT if x < LEFT else RIGHT, -FRONT if front else -REAR, 0))
+
+
+def tray():
+    # One continuous low edge from the front joint to the back of the card.
+    body = subtract(
+        border(BOTTOM, LIP),
+        block(LEFT + 3.2, 185.0, 78.5, BACK_INNER, FLOOR, 28, 1.0),
+        block(LEFT - 1, 143, 65, 179, DECK, 28),
+        block(142.9, 153.25, 158.95, 175, DECK, 28),
+        block(184, 190, SIDE_STEP_Y, SIDE_END, SIDE_TOP, 28),
+        block(PAD_X1, 190, SIDE_END, 173, SIDE_TOP, 28),
+        block(143, 190, 70, 79.15, OUTER_SEAT, 25),
+        block(184, 190, 79.15, SIDE_STEP_Y, OUTER_SEAT, 28),
+    )
+    body = join(
+        body,
+        # Leave a full annulus in front of the shunt.
+        *pattern(FIXED[:3], FLOOR, DECK, LEFT_D),
+        # Carry the full thickness of the rear wall into the support.
+        rear_pad(),
+        *pattern(SERVICE, FLOOR, SIDE_TOP, M3_POST_D),
+        *(pin(*xy, FLOOR, 0, d) for xy, d in zip(PCB, PCB_POST_D, strict=True)),
+    )
+    body = join(body, *(mounting_foot(x, y) for x, y in EARS))
+    # Clear the straight PCB extension and solder tails without thinning the rest of the wall.
+    pocket = usb_span(184, USB_OUTER_X - USB_WALL, USB_POCKET_W, -1.45, 6)
+    body = subtract(body, usb_window(), pocket)
+    # Shallow underside fence. The gap at the PCB is deliberate.
+    body = join(
+        body,
+        *divider(78.3, FLOOR, -1.2),
+        corner_support(upper=False),
+        *j1_stops(),
+    )
+    return subtract(
+        body,
+        *pattern(PCB[:2], -7.8, 1, PCB_PILOT_D),
+        pin(*POS["H3"], -H3_PILOT_DEPTH, 1, PCB_PILOT_D),
+        # Clear the walls around the circular top without cutting into the post.
+        pin(*OUTER, 0, OUTER_SEAT + 1, NOSE_POCKET),
+        pin(*OUTER, OUTER_FLOOR, OUTER_SEAT + 1, M3_POCKET),
+        *pattern(FIXED, DECK - 7.2, DECK + 1, M3_POCKET),
+        *pattern(SERVICE, SIDE_TOP - 7.2, SIDE_TOP + 1, M3_POCKET),
+        *pattern(EARS, BOTTOM - 1, MOUNT_SEAT + 1, 5.6),
+    )
+
+
+def tongue(z0, z1, gap=0):
+    # Only the end over the panel is rounded; the other runs flush with the lands.
+    left = 131.5 - gap
+    half = 5.60 + gap
+    return (cq.Workplane("XY", origin=(left, -TAB[1] - half, z0))
+            .box(LAND_INNER_X + gap - left, 2 * half, z1 - z0, centered=False)
+            .edges("|Z and <X").fillet(3 + gap).val())
+
+
+def panel():
+    # Key pair is parallel to X, not Y. Rev K panel E/F/G = 20.6/4.2/25.7.
+    a = subtract(
+        border(DECK, SEAT),
+        block(PANEL_END, 190, 60, PAD_FRONT, 10, 25),
+        block(PAD_X1, 190, 158, 180, 10, 25),
+        block(PANEL_EDGES[0], 155, 70, TAB[1], LEDGE, 25),
+        block(PANEL_EDGES[1], 155, TAB[1], 175, LEDGE, 25),
+        tongue(LEDGE, 25, JOINT_GAP),
+    )
+    cuts = []
+    for x, y in F1:
+        cuts += [
+            pin(x, y, DECK - 1, SEAT + 1, 20.6),
+            block(x - 12.85, x + 12.85, y - 2.1, y + 2.1, DECK - 1, SEAT + 1),
+        ]
+    # Keep a continuous floor beneath all the inserts above the shunt.
+    return subtract(
+        a,
+        *cuts,
+        *pattern(FLANGE, SEAT - 6, SEAT + 1, M4_POCKET),
+        *pattern(FIXED, DECK - 1, SEAT + 1, M3_CLEARANCE),
+        *(counterbore(*xy) for xy in FIXED[:3]),
+        pin(*TAB, TAB_BOTTOM, LEDGE + 1, M3_POCKET),
+    )
+
+
+def j1_brace():
+    """Two shoulder stops and a rear stop, integral with the inverted print."""
+    # J1 plastic shoulder and rear face in the placed PCB STEP, in drawing axes.
+    top = MOLEX_SHOULDER + J1_TOP_GAP
+    centre, half = LATCH_X["J1"], J1_LATCH_WIDTH / 2
+    rear = 88.20 + J1_REAR_GAP
+    # Leave the centre open for the latch and stop above the bent terminals.
+    return (
+        block(155.10, centre - half, 85.00, 91.35, top, LIP),
+        block(centre + half, 164.10, 85.00, 91.35, top, LIP),
+        block(155.10, 164.10, rear, 91.35, 10.40, LIP),
+    )
+
+
+def cover():
+    roof = subtract(
+        border(LIP, SEAT),
+        block(90, LID_EDGES[0], 65, TAB[1], 16, 24),
+        block(90, LID_EDGES[1], TAB[1], 180, 16, 24),
+    )
+    roof = join(roof, tongue(LEDGE, SEAT))
+    # Straight lands continue the tab's bearing plane, clear of the J2 opening.
+    roof = join(
+        roof,
+        block(LID_EDGES[0], LAND_INNER_X, FRONT, TAB[1], LEDGE, LIP),
+        block(LID_EDGES[1], LAND_INNER_X, TAB[1], PAD_FRONT, LEDGE, LIP),
+        block(LID_EDGES[1], PAD_X1 + JOINT_GAP, PAD_FRONT, REAR, LEDGE, LIP),
+    )
+    # Full circular shoulders back the corner seats where the 3.2 mm roof ends.
+    roof = join(roof, *pattern(SERVICE + [OUTER], LEDGE, LIP, 9.40))
+    front = subtract(
+        border(OUTER_SEAT, LIP).intersect(block(J2_COVER_EDGE, 190, 70, 79.65, 0, 22)),
+        # J2 opens all the way to the panel. Only J1 has shoulder lands.
+        block(PANEL_END, J2_RIGHT, 74, 81, 0, J2_OPEN_TOP),
+        block(J1_LEFT, J1_RIGHT, 74, 81, 0, MOLEX_OPEN_TOP),
+        block(LATCH_X["J1"] - J1_LATCH_WIDTH / 2, LATCH_X["J1"] + J1_LATCH_WIDTH / 2,
+              74, 81, 0, J1_LATCH_TOP),
+        block(144, 185, 78.5, 90, 0, 22, 1),
+    )
+    # Full-width centre web and integral J1 jamb. The roof stays solid above H3.
+    web = block(J2_RIGHT, J1_LEFT, 78.4, WEB_END, DIVIDER_Z, LIP)
+    jamb = block(J1_RIGHT, 168.3, 78.4, 85.1, 2.6, LIP)
+    # The bores end above H1 and J3. Continue the divider and USB skirt lower.
+    mid = sum(y for _, y in LEDS) / 2
+    guide = join(
+        block(179.85, 185.25, GUIDE_FRONT, GUIDE_REAR, GUIDE_BOTTOM, LIP),
+        block(179.85, 185.25, mid - 0.4, mid + 0.4, GUIDE_SKIRT_Z, GUIDE_BOTTOM),
+        block(184.30, 185.25, GUIDE_FRONT, GUIDE_REAR, GUIDE_SKIRT_Z, GUIDE_BOTTOM),
+    )
+    # The white skirt follows the same straight joint all the way to the front.
+    side = join(
+        block(185, USB_OUTER_X, 79.65, SIDE_END - 0.50, SIDE_TOP, LIP),
+        block(185, USB_OUTER_X, 79.65, SIDE_STEP_Y - JOINT_GAP, OUTER_SEAT, SIDE_TOP),
+    )
+    # Wrap the USB skirt across the full rear width of the white lid.
+    back = border(SIDE_TOP, LIP).intersect(
+        block(LID_EDGES[1], 190, SIDE_END - 0.50, 175, 0, 22)
+    )
+    back = subtract(back, block(138, 185.0, 150, BACK_INNER, 0, 22))
+    back = subtract(back, block(140, PAD_X1 + JOINT_GAP, 160, 171, 0, 22))
+    side = subtract(
+        join(side, back, pin(*SERVICE[0], SIDE_TOP, LIP, M3_POST_D)),
+        usb_window(),
+        pin(*SERVICE[0], 0, LIP + 1, M3_CLEARANCE),
+    )
+    # The flat inside face of the skirt itself stops the edge-mounted CR927.
+    ribs = divider(80.8, DIVIDER_Z, LIP)
+    return subtract(
+        join(roof, front, side, *ribs, corner_support(upper=True),
+             web, jamb, guide, *j1_brace()),
+        *pattern(LID_SCREWS, LEDGE - 1, 24, M3_CLEARANCE),
+        pin(*OUTER, 0, PRESS_Z, NOSE_POCKET),
+        pin(*OUTER, OUTER_SEAT - 0.4, 24, M3_CLEARANCE),
+        *(counterbore(*xy) for xy in LID_SCREWS),
+        *pattern(GUIDES, 1, 24, BORE_D),
+    )
+
+
+def insert_group(centres, top, pocket, thread, length=4.0):
+    # Installed envelope, 0.05 mm radial clearance to the thread.
+    return cq.Compound.makeCompound(
+        [
+            subtract(pin(x, y, top - length, top, pocket),
+                     pin(x, y, top - length - 0.1, top + 0.1, thread + 0.1))
+            for x, y in centres
+        ]
+    )
+
+
+def screw(x, y, seat, length, d, head, h, socket, pilot, grip):
+    # Simplified cap and root envelope only, no helical threads.
+    cap = cq.Workplane(obj=pin(x, y, seat, seat + h, head)).edges(">Z").chamfer(0.3).val()
+    return subtract(
+        join(cap, pin(x, y, seat - grip, seat, d), pin(x, y, seat - length, seat - grip, pilot)),
+        hexagon(x, y, seat + h * 0.50, seat + h + 0.1, socket),
+    )
+
+
+def hardware():
+    items = {}
+    for group, points, seat, l, d, hd, h, key, pilot, grip in [
+        ("M4_F1", FLANGE, SEAT + 6, 10, 4, 7, 4, 3, 4, 6),
+        ("M25_pcb", PCB, PCB_SEAT, PCB_SCREW_LENGTH, 2.5, 4.5, 2.5, 2, 2.0, PCB_SEAT),
+    ]:
+        items[group] = cq.Compound.makeCompound(
+            [screw(x, y, seat, l, d, hd, h, key, pilot, grip) for x, y in points]
+        )
+    for name, (points, length, _, _) in SHELL_FASTENERS.items():
+        items[name] = cq.Compound.makeCompound([
+            screw(x, y, HEAD_SEAT, length, 3, HEAD_D, HEAD_H, 2.5, 3, 1.9)
+            for x, y in points
+        ])
+    # Each annulus stands for one NL10 washer pair.
+    for name, z, h, diam, bore in [
+        ("NL10_pair", SHUNT_BASE - 2.5, 2.5, 16.6, 10.7),
+        ("nut", SHUNT_BASE - 10.5, 8.0, 17, 10.5),
+    ]:
+        fn = pin if name == "NL10_pair" else hexagon
+        items["M10_" + name] = cq.Compound.makeCompound(
+            [subtract(fn(x, y, z, z + h, diam), pin(x, y, z - 0.1, z + h + 0.1, bore)) for x, y in F1]
+        )
+    for ref, (x, y) in zip(("D6", "D7"), GUIDES):
+        items["PMMA_" + ref] = pin(x, y, ROD_END, SEAT, ROD_D)
+    items["M3_base_insert"] = insert_group(FIXED[:3], DECK, M3_POCKET, 3)
+    items["M3_joint_insert"] = insert_group([REAR_JOINT], DECK, M3_POCKET, 3)
+    items["M3_service_insert"] = insert_group(SERVICE, SIDE_TOP, M3_POCKET, 3)
+    items["M3_outer_insert"] = insert_group([OUTER], OUTER_INSERT, M3_POCKET, 3)
+    items["M3_tab_insert"] = insert_group([TAB], LEDGE, M3_POCKET, 3, TAB_INSERT)
+    items["M4_insert"] = insert_group(FLANGE, SEAT, M4_POCKET, 4)
+    return items
+
+
+def make():
+    return {
+        "tray": tray(),
+        "panel": panel(),
+        "cover": cover(),
+    }
+
+
+def bounds(s):
+    b = s.BoundingBox()
+    return (b.xmin, b.ymin, b.zmin, b.xmax, b.ymax, b.zmax)
+
+
+def placed_pcba(step):
+    """Find reference solids by geometry, independent of KiCad STEP ordering."""
+    objects = cq.importers.importStep(str(step)).val().Solids()
+    groups = {}
+    for i, s in enumerate(objects):
+        x, a, z, u, b, v = bounds(s)
+        tag = "component"
+        if abs(x - 119.25) < 0.001 and abs(u - USB_EDGE) < 0.001 and abs(z) < 0.001:
+            tag = "board"
+        elif abs(x - 108.25) < 0.001 and abs(u - 141.25) < 0.001:
+            tag = "F1" if v > 60 else "gasket"
+            assert abs((z if tag == "gasket" else v - 39) - SEAT) < 0.001
+            assert min(abs(-(a + b) / 2 - y) for _, y in F1) < 0.001
+        elif abs(x - 106.7541) < 0.001 or (abs(x - 122.25) < 0.001 and abs(z + 1) < 0.001):
+            tag = "shunt"
+        elif abs(x - (CELL_EDGE - 2 * CELL_RADIUS)) < 0.001 and abs(u - CELL_EDGE) < 0.001:
+            tag = "cell"
+        elif abs(u - USB_FACE) < 0.001:
+            tag = "USB"
+        elif abs(b + 75.4) < 0.001:
+            tag = "J1" if x > 150 else "J2"
+        elif any(abs((x + u) / 2 - c) < 0.001 and abs((a + b) / 2 + d) < 0.001 for c, d in LEDS):
+            tag = "LED"
+        groups[f"{tag}:{i}"] = s
+    for tag, count in {
+        "board": 1,
+        "shunt": 5,
+        "gasket": 2,
+        "F1": 2,
+        "cell": 1,
+        "USB": 1,
+        "J1": 1,
+        "J2": 1,
+        "LED": 2,
+    }.items():
+        assert sum(k.startswith(tag + ":") for k in groups) == count, tag
+    assert len(groups) >= 498, "Missing components in PCB export"
+    return groups
+
+
+def check_fit(parts, hardware, pcba):
+    """Bounds only discard disjoint pairs. Use OCC common volume for the rest.
+    Board-internal pairs are outside the enclosure check. Touch is permitted.
+    """
+    shapes = {**pcba, **parts}
+    for n, g in hardware.items():
+        shapes.update({f"{n}:{i}": s for i, s in enumerate(g.Solids())})
+    boxes = {n: bounds(s) for n, s in shapes.items()}
+    report = {
+        "pcba_solids": len(pcba),
+        "added_solids": len(shapes) - len(pcba),
+        "pairs": 0,
+        "boolean_tests": 0,
+        "collisions": [],
+        "probes_mm": {},
+        "gap_mm": {},
+    }
+
+    def check(a, s, b, t):
+        report["pairs"] += 1
+        c, d = boxes[a], boxes[b]
+        if any(min(c[i + 3], d[i + 3]) - max(c[i], d[i]) < 1e-6 for i in range(3)):
+            return
+        report["boolean_tests"] += 1
+        vol = sum(abs(k.Volume()) for k in s.intersect(t).Solids())
+        if vol > 1e-6:
+            report["collisions"].append([a, b, round(vol, 7)])
+
+    for i, (name, s) in enumerate(shapes.items()):
+        if name not in pcba:
+            for other, t in list(shapes.items())[:i]:
+                check(name, s, other, t)
+    report["assembly_pairs"] = report["pairs"]
+    report["assembly_boolean_tests"] = report["boolean_tests"]
+    print("Parts checked", report, flush=True)
+
+    def probe(name, fixture, omit=()):
+        boxes[name] = bounds(fixture)
+        report["probes_mm"][name] = [round(v, 4) for v in boxes[name]]
+        for n, t in shapes.items():
+            if n.split(":")[0] not in omit:
+                check(name, fixture, n, t)
+
+    # All walls at the harness face are behind the two connector faces.
+    # The INV flange fits entirely inside the new front plane.
+    y_face = {k: -boxes[k][4] for k in pcba if k.split(":")[0] in ("J1", "J2")}
+    assert all(abs(y - 75.4) < 1e-4 for y in y_face.values())
+    assert abs(-boxes["tray"][4] - FRONT) < 1e-4 and abs(-boxes["cover"][4] - FRONT) < 1e-4
+    assert abs(-boxes["panel"][4] - FRONT) < 1e-4
+    probe("front_approach", block(143.01, 188, 30, FRONT-0.001, -14, 23), ("J1","J2"))
+    report["envelope_mm"] = {
+        "connector_faces_y": y_face, "wall_y": [FRONT, REAR],
+        "wall_depth": round(REAR-FRONT,4), "ports_proud": round(FRONT-75.4,4),
+        "incl_F1_pad_depth": round(REAR + boxes["panel"][4],4),
+        "F1_pad_y": round(-boxes["panel"][4],4),
+    }
+    # Rectangular gauges start just outside the connector, cell or SD socket.
+    # These are candidate harness envelopes, not models of mating connectors.
+    probe("J1_front", block(154.0, 165.2, 41, 75.39, 1.2, 15.45))
+    probe("J2_front", block(143.4, 149.95, 41, 75.39, 1.2, 15.45))
+    plug = block(*PLUG)
+    probe("J4_overmold", plug)
+    # Vertical light paths and dimensional checks, not a brightness simulation.
+    for ref, (x, y) in zip(("D6", "D7"), GUIDES):
+        probe(ref + "_axis", pin(x, y, 2.7013, 25, ROD_D), ("PMMA_" + ref,))
+        probe(ref + "_insertion", pin(x, y, ROD_END, SEAT + ROD_LENGTH, ROD_D), ("PMMA_" + ref,))
+    # All three board screws stay installed when the cover is lifted.
+    opened = ("cover", "M3_lid", "M3_rear", "M3_right", "M3_outer", "PMMA_D6", "PMMA_D7")
+    # Verify each M3 through the actual head, socket, counterbore and insert.
+    seats = {}
+    inserts = [s for key, group in hardware.items() if key.startswith("M3_")
+               and key.endswith("_insert") for s in group.Solids()]
+    assert len(inserts) == 7
+    for group, (points, length, top, bottom) in SHELL_FASTENERS.items():
+        owner = parts["panel" if group == "M3_panel" else "cover"]
+        actual = []
+        for bolt in hardware[group].Solids():
+            x0, y0, z0, x1, y1, z1 = bounds(bolt)
+            x, y = (x0 + x1) / 2, -(y0 + y1) / 2
+            assert abs(x1 - x0 - HEAD_D) < 1e-4 and abs(z1 - HEAD_TOP) < 1e-4
+            assert abs(HEAD_SEAT - z0 - length) < 1e-4 and 0.2 < SEAT - z1 < 0.4
+            insert, = [s for s in inserts if math.hypot(s.Center().x-x, s.Center().y+y)<1e-4]
+            assert abs(bounds(insert)[5] - top) < 1e-4
+            insert_length = top - bounds(insert)[2]
+            assert abs(insert_length - (TAB_INSERT if group == "M3_lid" else 4.0)) < 1e-5
+            assert top - z0 >= insert_length and z0 - bottom > 0.4
+            actual.append([round(x, 4), round(y, 4)])
+        assert sorted(actual) == sorted([round(x, 4), round(y, 4)] for x, y in points)
+        for i, (x, y) in enumerate(points):
+            name = "outer_tool" if group == "M3_outer" else f"{group}_{i+1}_tool"
+            probe(name, pin(x, y, SEAT + 0.001, 65, 7.0), (group,))
+            flat = subtract(pin(x, y, HEAD_SEAT - 1.89, HEAD_SEAT, HEAD_D),
+                            pin(x, y, HEAD_SEAT - 2, HEAD_SEAT + 1, M3_CLEARANCE))
+            assert flat.cut(owner).Volume() < 1e-6, name
+            assert counterbore(x, y).intersect(owner).Volume() < 1e-6, name
+            # A continuous 1.2 mm collar just beneath the top bevel.
+            z = SEAT - 0.31
+            ring = subtract(pin(x, y, z - 0.2, z, BORE_DIA + 2.4),
+                            pin(x, y, z - 0.3, z + 0.1, BORE_DIA))
+            assert ring.cut(owner).Volume() < 1e-6, name
+        seats[group] = dict(centres=actual, length=length,
+                            penetration=round(top - HEAD_SEAT + length, 4),
+                            bottom_gap=round(HEAD_SEAT - length - bottom, 4))
+    report["M3_seats_mm"] = {
+        "bolts": seats, "insert_count": len(inserts), "edge_inset": CORNER_INSET,
+        "head_diameter": HEAD_D, "head_height": HEAD_H, "counterbore_diameter": BORE_DIA,
+        "counterbore_depth": BORE_DEPTH, "head_recess": round(SEAT - HEAD_TOP, 4),
+        "clearance_diameter": M3_CLEARANCE,
+    }
+    # Keep every edge at the top of the lid square, including the corner radii.
+    for face in parts["cover"].Faces():
+        if bounds(face)[5] < SEAT - 1e-5:
+            continue
+        assert face.geomType() in ("PLANE", "CYLINDER")
+        assert min(abs(face.normalAt().z), 1 - abs(face.normalAt().z)) < 1e-6
+    # Measure the three lateral gaps on the assembled solids.
+    pad_slice = block(149, 156, 167, 168, DECK + 0.5, LEDGE - 0.5)
+    tab_slice = block(130, 133, TAB[1] - 1, TAB[1] + 1, LEDGE + 0.5, SEAT)
+    step_slice = block(186, 187, 126, 133, OUTER_SEAT + 0.25, SIDE_TOP - 0.25)
+    seams = report["joint_gaps_mm"] = {
+        "centre_tab": round(parts["panel"].intersect(tab_slice).distance(
+            parts["cover"].intersect(tab_slice)), 4),
+        "shared_post": round(parts["panel"].intersect(pad_slice).distance(
+            parts["cover"].intersect(pad_slice)), 4),
+        "usb_step": round(parts["tray"].intersect(step_slice).distance(
+            parts["cover"].intersect(step_slice)), 4),
+    }
+    assert all(gap == JOINT_GAP for gap in seams.values()), seams
+    report["rear_wall_mm"] = {
+        "width": round(USB_OUTER_X - PAD_X1 - JOINT_GAP, 4),
+        "height": round(SEAT - SIDE_TOP, 4),
+        "thickness": round(REAR - BACK_INNER, 4),
+    }
+    # Measure the two margins at the front face in increasing drawing X.
+    jambs = {"J2": (PANEL_END, J2_RIGHT), "J1": (J1_LEFT, J1_RIGHT)}
+    front_gaps, latch_gaps = {}, {}
+    for ref, (xmin, xmax) in jambs.items():
+        open_top = J2_OPEN_TOP if ref == "J2" else J1_LATCH_TOP
+        body = next(s for n, s in pcba.items() if n.startswith(ref + ":"))
+        face = bounds(body.intersect(block(140, 170, FRONT, 78.5, 1.6, open_top)))
+        # Gauge the full latch channel through the wall and up to the rear stop.
+        # The two plug boxes in front of the case do not test this region.
+        x = LATCH_X[ref]
+        if ref == "J1":
+            x0, x1 = x - J1_LATCH_WIDTH / 2, x + J1_LATCH_WIDTH / 2
+            shoulder_open = MOLEX_OPEN_TOP
+            bands = [(x0 - 0.60, x0, shoulder_open), (x0, x1, open_top),
+                     (x1, x1 + 0.60, shoulder_open)]
+        else:
+            x0, x1 = xmin, xmax
+            shoulder_open = open_top
+            # Exclude the assembly seam from the roof width.
+            bands = [(J2_COVER_EDGE, x1, open_top)]
+        ramp = body.intersect(block(xmin, xmax, FRONT, 79.65, MOLEX_OPEN_TOP, open_top))
+        left, _, _, right, _, top = bounds(ramp)
+        assert abs((left + right) / 2 - x) < 1e-5
+        assert min(left - x0, x1 - right) >= 0.40 - 1e-5
+        assert open_top - top >= 3.60 - 1e-5
+        stop_y = 88.20 if ref == "J1" else 79.65
+        path = block(x0, x1, FRONT - 0.2, stop_y, MOLEX_OPEN_TOP, open_top)
+        assert path.intersect(parts["cover"]).Volume() < 1e-6
+        if ref == "J2":
+            # No steps at the ends, even below the locking ramp.
+            full = block(xmin, xmax, FRONT, stop_y, OUTER_SEAT, open_top)
+            for part in ("cover", "panel"):
+                assert full.intersect(parts[part]).Volume() < 1e-6
+        for a, b, z in bands:
+            gauge = block(a, b, FRONT, 78.5, MOLEX_SHOULDER, z)
+            assert gauge.intersect(parts["cover"]).Volume() < 1e-6
+            assert block(a, b, FRONT, 78.5, z, z + 0.2).cut(parts["cover"]).Volume() < 1e-6
+        # At J2 both flat shoulders are exposed up to the ramp itself.
+        u, v = (x0, x1) if ref == "J1" else (left, right)
+        shoulders = body.intersect(block(xmin, u, FRONT, 78.5, PCB_SEAT, open_top).fuse(
+            block(v, xmax, FRONT, 78.5, PCB_SEAT, open_top)))
+        assert abs(bounds(shoulders)[5] - MOLEX_SHOULDER) < 1e-5
+        latch_gaps[ref] = {
+            "centre_x": round((x0 + x1) / 2, 4), "ramp_centre_x": x,
+            "full_width": ref == "J2", "width": round(x1 - x0, 4), "height_above_pcb": round(open_top - PCB_SEAT, 4),
+            "ramp_side_gaps": [round(x0_gap, 4) for x0_gap in (left - x0, x1 - right)],
+            "ramp_top_gap": round(open_top - top, 4),
+            "shoulder_height_above_pcb": round(shoulder_open - PCB_SEAT, 4),
+            "nominal_shoulder_gap": round(shoulder_open - MOLEX_SHOULDER, 4),
+            "shoulder_top_gap": round(shoulder_open - bounds(shoulders)[5], 4),
+        }
+        front_gaps[ref] = [round(face[0] - xmin, 4), round(xmax - face[3], 4)]
+    assert front_gaps == {"J2": [0.65, 0.50], "J1": [0.50, 0.50]}
+    report["molex_face_mm"] = dict(front_gaps, web=round(J1_LEFT - J2_RIGHT, 4))
+    report["molex_face_mm"]["latches"] = latch_gaps
+    # Test both sides of the J2 plane over the entire straight portion.
+    # The short leg returns towards the panel at Y=123.4.
+    for part, y0, z0, z1 in (("cover", 78.5, DIVIDER_Z, LIP), ("tray", 78.5, FLOOR, -1.2)):
+        leg = block(J2_RIGHT, DIVIDER_RIGHT, y0, 123.4, z0, z1)
+        assert leg.cut(parts[part]).Volume() < 1e-6
+        outside = block(J2_RIGHT - 0.10, J2_RIGHT, y0, 123.4, z0, z1)
+        assert outside.intersect(parts[part]).Volume() < 1e-6
+    report["divider_mm"] = {
+        "j2_face_x": J2_RIGHT, "long_width": round(DIVIDER_RIGHT - J2_RIGHT, 4),
+        "j1_step": round(J1_LEFT - DIVIDER_RIGHT, 4), "cover_z": DIVIDER_Z,
+        "web_to_front_step": round(DIVIDER_Z - OUTER_SEAT, 4),
+        "web_to_nominal_pcb": round(DIVIDER_Z - PCB_SEAT, 4),
+        "j2_to_ledge_step": round(J2_OPEN_TOP - LEDGE, 4),
+    }
+    side = report["side_wall_mm"] = {
+        "step_y": round(SIDE_STEP_Y, 4), "rear_y": SIDE_END,
+        "low_top_z": OUTER_SEAT, "low_cover_z": OUTER_SEAT,
+        "high_top_z": round(SIDE_TOP, 4), "high_cover_z": round(SIDE_TOP, 4),
+        "step_gap_y": JOINT_GAP, "withdrawal_clearance": {},
+    }
+    for ref, coords in SIDE_EXITS.items():
+        gauge = block(*coords)
+        probe(ref + "_exit", gauge, opened)
+        clearance = gauge.distance(parts["tray"])
+        assert clearance >= 0.50 - 1e-6
+        side["withdrawal_clearance"][ref] = round(clearance, 4)
+    # The low side wall is continuous to the corner, except for the PCB relief.
+    for part, y1, z0, z1, bore_d in (
+        ("tray", SIDE_STEP_Y, OUTER_SEAT - 0.4, OUTER_SEAT, M3_POCKET),
+        ("cover", SIDE_STEP_Y - JOINT_GAP, OUTER_SEAT, SIDE_TOP, M3_CLEARANCE),
+    ):
+        land = block(185, USB_OUTER_X, 79.65, y1, z0, z1)
+        bore = join(pin(*OUTER, z0 - 1, z1 + 1, bore_d),
+                    pin(*OUTER, 0, PRESS_Z, NOSE_POCKET))
+        assert abs(land.cut(bore).cut(parts[part]).Volume()) < 1e-6
+    # Confirm planar contact on the actual solids, including the rear bolt boss.
+    # Ignore the offset LED skirt and preserve the intentional PCB gap.
+    def lands(part, z, sign):
+        return [f for f in parts[part].Faces() if f.geomType() == "PLANE"
+                and abs(f.Center().z - z) < 1e-6 and sign * f.normalAt().z > 0.99999]
+
+    def contact_area(z):
+        return sum(a.intersect(b).Area() for a in lands("tray", z, 1)
+                   for b in lands("cover", z, -1))
+
+    side["minimum_seam"] = round(parts["tray"].distance(parts["cover"]), 5)
+    assert side["minimum_seam"] == 0
+    side["contact_area_mm2"] = {
+        "front_and_low_side": round(contact_area(OUTER_SEAT), 4),
+        "usb_rear_and_post": round(contact_area(SIDE_TOP), 4),
+    }
+    assert len(lands("cover", OUTER_SEAT, -1)) == 2  # J1/J2 web and front/side wall
+    assert min(side["contact_area_mm2"].values()) > 120
+    for x, y, z in [(176, 77, OUTER_SEAT), (186.5, 87, OUTER_SEAT),
+                    (186.5, 110, OUTER_SEAT), (186.5, 155, SIDE_TOP),
+                    (173, 168, SIDE_TOP), (185.95, 164.85, SIDE_TOP)]:
+        for part, sign in [("cover", 1), ("tray", -1)]:
+            end = z + sign * 0.4
+            gauge = pin(x, y, min(z, end), max(z, end), 1.0)
+            assert gauge.cut(parts[part]).Volume() < 1e-7, (part, x, y)
+    probe("J5_top", block(144.05, 152.05, 141.41, 147.01, 1.61, 50), opened)
+    for i, (x, y) in enumerate(PCB):
+        probe(f"H{i + 1}_tool", pin(x, y, 1.61, 50, 5.75), opened + ("M25_pcb",))
+    for i, (x, y) in enumerate(EARS):
+        probe(f"foot_{i + 1}_tool", pin(x, y, MOUNT_SEAT + 0.01, 55, 11))
+    for dz in (0.2, 0.5, 2, 5, 10, 15, 20, 25):
+        lid = cq.Compound.makeCompound([parts["cover"], hardware["PMMA_D6"], hardware["PMMA_D7"]])
+        probe(f"cover_lift_{dz}", lid.translate((0, 0, dz)), opened)
+    for tag, part in [
+        ("cell", "cover"),
+        ("F1", "tray"),
+        ("shunt", "tray"),
+        ("shunt", "panel"),
+        ("J2", "tray"),
+        ("J1", "cover"),
+        ("USB", "cover"),
+        ("LED", "cover"),
+    ]:
+        report["gap_mm"][tag + "__" + part] = round(
+            min(parts[part].distance(s) for k, s in pcba.items() if k.startswith(tag + ":")), 5
+        )
+    for key in ["J1", "J2", "USB", "LED", "shunt", "F1", "board"]:
+        group = [s for n,s in pcba.items() if n.startswith(key + ":")]
+        if key in ("J1", "J2", "USB", "LED", "board"):
+            report["gap_mm"][key+"__cover"] = round(min(s.distance(parts["cover"]) for s in group),5)
+        if key in ("LED", "USB"):
+            for ref in ("D6", "D7"):
+                rod = hardware["PMMA_" + ref]
+                report["gap_mm"][key+"__"+ref] = round(min(s.distance(rod) for s in group),5)
+    studs = sorted([s for k,s in pcba.items() if k.startswith("F1:")],key=lambda s:-s.Center().y)
+    pads = sorted([s for k,s in pcba.items() if k.startswith("shunt:") and s.Volume()>4000],key=lambda s:-s.Center().y)
+    # Read end margins from the exported RADLOK and compare them with the
+    # grey strip remaining before the step. The lid clearance is separate.
+    joint = report["flange_joint_mm"] = {}
+    joint["contact_area_mm2"] = round(sum(
+        a.intersect(b).Area() for a in lands("panel", LEDGE, 1)
+        for b in lands("cover", LEDGE, -1)
+    ), 4)
+    for index, (label, stud) in enumerate(zip(("INV", "BAT"), studs, strict=True)):
+        _, ymin, _, xmax, ymax, _ = bounds(stud)
+        outer = -ymax - FRONT if not index else REAR + ymin
+        cy = F1[index][1]
+        strip = block(140, 149, cy - 0.5, cy + 0.5, LEDGE + 0.1, SEAT - 0.5)
+        edge = bounds(parts["panel"].intersect(strip))[3]
+        lip = bounds(parts["cover"].intersect(strip))[0]
+        assert abs(edge - xmax - outer) < 1e-5
+        assert abs(lip - edge - JOINT_GAP) < 1e-5
+        # The seam must keep the same width through the top face.
+        rim = block(140, 149, cy - 0.5, cy + 0.5, SEAT - 0.05, SEAT)
+        for key, axis, coord in (("panel", 3, edge), ("cover", 0, lip)):
+            assert abs(bounds(parts[key].intersect(rim))[axis] - coord) < 1e-5
+        # Check a continuous flat bearing strip, including the tongue area.
+        start, end = (FRONT, TAB[1]) if not index else (TAB[1], REAR)
+        for part, lo, hi in (("panel", LEDGE - 0.2, LEDGE), ("cover", LEDGE, LEDGE + 0.2)):
+            pad = block(lip, PANEL_END, start, end, lo, hi)
+            assert pad.cut(parts[part]).Volume() < 1e-6, (label, part)
+        joint[label] = {
+            "end_margin": round(outer, 4), "panel_margin": round(edge - xmax, 4),
+            "joint_gap": round(lip - edge, 4), "ledge_width": round(PANEL_END - edge, 4),
+            "bearing_width": round(PANEL_END - lip, 4),
+        }
+    report["M10_mm"] = []
+    for (x,y), stud, pad in zip(F1, studs, pads, strict=True):
+        tip = bounds(stud)[2]
+        base = bounds(pad)[2]
+        assert abs(base - SHUNT_BASE) < 0.0001 and abs(-stud.Center().y-y)<1.0
+        report["M10_mm"].append({
+            "xy":[x,y], "length_below_shunt":round(base-tip,4),
+            "nut_excess_NL10":round(base-tip-10.5,4), "tip_to_floor":round(tip-FLOOR,4),
+            "stud_shunt_common_mm3":round(sum(abs(v.Volume()) for v in pad.intersect(stud).Solids()),6),
+            "end_to_shunt_edge_NL10sp":round(min(abs(-bounds(pad)[j]-y) for j in [1,4])-10.5,4),
+        })
+        # Larger pair and a max. cylindrical envelope of a flange nut as secondary check.
+        for size, d, z, h in (("NL10sp",21,base-2.5,2.5), ("flange",21.8,base-12.5,10)):
+            ring = subtract(pin(x,y,z,z+h,d),pin(x,y,z-1,z+h+1,10.5))
+            probe(f"{size}_{y}",ring,("M10_NL10_pair","M10_nut"))
+    screws = hardware["M25_pcb"].Solids()
+    assert len(screws) == len(PCB) == 3
+    for i, (x, y) in enumerate(PCB, 1):
+        bolt, = (s for s in screws if math.hypot(s.Center().x - x, s.Center().y + y) < 0.001)
+        clearance = bolt.distance(parts["cover"])
+        assert clearance >= 0.5
+        report["gap_mm"][f"H{i}_head_to_cover"] = round(clearance, 5)
+        if i == 3:
+            depth = -bounds(bolt)[2]
+            assert 0 < depth < H3_PILOT_DEPTH
+            report["H3_mm"] = {
+                "screw_length": PCB_SCREW_LENGTH,
+                "nominal_engagement": round(depth, 4),
+                "pilot_bottom_clearance": round(H3_PILOT_DEPTH - depth, 4),
+            }
+    roof_patch = pin(*POS["H3"], LIP, SEAT, 5.5)
+    assert abs(roof_patch.intersect(parts["cover"]).Volume() - roof_patch.Volume()) < 1e-5
+    report["gap_mm"]["shroud_to_USB_window_y"] = round(USB_Y - USB_WINDOW[0] / 2 - GUIDE_REAR, 4)
+    assert report["gap_mm"]["shroud_to_USB_window_y"] >= 4.76
+    septum = round(math.dist(*GUIDES) - BORE_D, 5)
+    assert septum >= 0.8
+    for led, guide in zip(LEDS, GUIDES):
+        assert math.dist(led, guide) < ROD_D / 2 - 0.9
+    h1 = next(s for s in screws if math.hypot(s.Center().x - POS["H1"][0], s.Center().y + POS["H1"][1]) < 0.001)
+    report["gap_mm"]["H1_head_to_D6_rod"] = round(h1.distance(hardware["PMMA_D6"]), 5)
+    # Check the divider, its outer return and the straight side at their lower ends.
+    mid_y = sum(y for _, y in GUIDES) / 2
+    for x, y in ((181.0, mid_y), (184.60, mid_y + 2), (186.50, mid_y)):
+        lower_edge = parts["cover"].intersect(block(x-.1, x+.1, y-.1, y+.1, 0, GUIDE_BOTTOM))
+        assert abs(bounds(lower_edge)[2] - SIDE_TOP) < 1e-5
+    report["light_guides_mm"] = {
+        "divider_z": GUIDE_SKIRT_Z, "side_wall_z": SIDE_TOP, "bore_bottom_z": GUIDE_BOTTOM,
+        "rod_diameter": ROD_D, "length": ROD_LENGTH, "bore": BORE_D,
+        "led_pitch": round(math.dist(*LEDS), 5),
+        "pitch": round(math.dist(*GUIDES), 5), "septum": round(septum, 5),
+    }
+    substrate = next(b for n, b in boxes.items() if n.startswith("board:"))
+    pcb_solid = next(s for n, s in pcba.items() if n.startswith("board:"))
+    j1 = next(s for n, s in pcba.items() if n.startswith("J1:"))
+    gaps = report["gap_mm"]
+    shell = next(s for n, s in pcba.items() if n.startswith("USB:"))
+    tray_wall = parts["tray"]
+    # Measure the complete band at PCB mid-height below the opening.
+    band = tray_wall.intersect(usb_span(184, 189, USB_POCKET_W, 0.7, 0.9))
+    assert abs(band.Volume() - USB_POCKET_W * 0.2 * USB_WALL) < 1e-6
+    assert abs(bounds(band)[0] - (USB_OUTER_X - USB_WALL)) < 1e-6
+    j4 = report["J4_mm"] = {
+        "opening": USB_WINDOW, "radius": USB_RADIUS, "board_extension_xy": [2.70, 12.0],
+        "wall_width": USB_POCKET_W, "wall_thickness": round(bounds(band)[3] - bounds(band)[0], 4),
+        "shell_proud": round(bounds(shell)[3] - USB_OUTER_X, 4),
+        "shell_to_tray": round(shell.distance(tray_wall), 4),
+        "shell_to_cover": gaps["USB__cover"],
+        "board_end_gap": round(bounds(band)[0] - substrate[3], 4),
+        "plug_to_wall": round(min(plug.distance(s) for s in (tray_wall, parts["cover"])), 4),
+    }
+    assert min(j4[k] for k in ("shell_to_tray", "shell_to_cover", "board_end_gap")) >= 0.30
+    assert j4["plug_to_wall"] >= 0.1 and j4["wall_thickness"] == USB_WALL
+    gaps["outer_insert__board"] = round(hardware["M3_outer_insert"].distance(pcb_solid), 5)
+    gaps["outer_screw__board"] = round(hardware["M3_outer"].distance(pcb_solid), 5)
+    lower, upper = (corner_support(upper=u) for u in (False, True))
+    # Check the actual round end faces. At PCB height only the screw passes.
+    area = lower.translate((0, 0, 0.01)).intersect(pcb_solid).Volume() / 0.01
+    assert area > 4.0 and lower.distance(pcb_solid) < 1e-6, area
+    assert upper.distance(pcb_solid) > 0.15
+    for post, key, diameter in [(lower, "tray", M3_POCKET), (upper, "cover", M3_CLEARANCE)]:
+        section = post.cut(pin(*OUTER, FLOOR - 1, LIP + 1, diameter))
+        if key == "cover":
+            section = section.cut(counterbore(*OUTER))
+        assert section.cut(parts[key]).Volume() < 1e-5, key
+    for xy, dia, top in [(p, LEFT_D, DECK) for p in FIXED[:3]]:
+        wall = subtract(pin(*xy, FLOOR, top, dia), pin(*xy, FLOOR - 1, top + 1, M3_POCKET))
+        assert wall.cut(parts["tray"]).Volume() < 1e-5, xy
+    # Check the full wall and a thin ring outside each post down to the floor.
+    posts = report["pcb_posts_mm"] = {}
+    for i, (xy, d) in enumerate(zip(PCB, PCB_POST_D, strict=True), 1):
+        cyl = pin(*xy, FLOOR, 0, d)
+        wall = cyl.cut(pin(*xy, FLOOR - 1, 1, PCB_PILOT_D))
+        ring = pin(*xy, FLOOR, 0, d + 0.1).cut(cyl)
+        assert wall.cut(parts["tray"]).Volume() < 1e-6, xy
+        assert ring.intersect(parts["tray"]).Volume() < 1e-6, xy
+        posts[f"H{i}"] = {"diameter": d, "pilot": PCB_PILOT_D,
+                          "wall": round((d - PCB_PILOT_D) / 2, 4), "height": -FLOOR}
+    for stop in j1_stops():
+        assert len(stop.Faces()) == 6 and stop.cut(parts["tray"]).Volume() < 1e-6
+    # The tray wall is solid under the plate, no notch through the plate.
+    pad = rear_pad().cut(pin(*REAR_JOINT, DECK - 7.2, DECK + 1, M3_POCKET))
+    plate = block(PAD_X0, PAD_X1, PAD_FRONT, REAR, DECK, LEDGE).cut(
+        pin(*REAR_JOINT, DECK - 1, LEDGE + 1, M3_CLEARANCE))
+    for support, part in ((pad, "tray"), (plate, "panel")):
+        assert support.cut(parts[part]).Volume() < 1e-6, part
+    report["rear_support_mm"] = {
+        "xy": REAR_JOINT, "width": round(PAD_X1 - PAD_X0, 4),
+        "depth": round(REAR - PAD_FRONT, 4), "height": round(DECK - FLOOR, 4),
+        "plate": round(LEDGE - DECK, 4), "unsupported_post": 0,
+        "seat_area_mm2": round((PAD_X1 - PAD_X0) * (REAR - PAD_FRONT)
+                               - math.pi * (M3_POCKET / 2) ** 2, 4),
+    }
+    check_inserts(parts, report)
+    near_corner = [s for n, s in pcba.items() if not n.startswith("board:")
+                   and boxes[n][3] > 175 and boxes[n][4] > -88 and boxes[n][0] < 187]
+    nearest = min(min(s.distance(t) for t in (lower, upper)) for s in near_corner)
+    assert nearest > 0.70, nearest
+    report["corner_clamp_mm"] = {
+        "post_diameter": NOSE_D, "overlap_area_mm2": round(area, 4), "rigid_gap": PRESS_Z,
+        "nominal_board_stack": PCB_SEAT, "nominal_lift": round(PRESS_Z - PCB_SEAT, 4),
+        "nearest_component": round(nearest, 5),
+    }
+    gaps["J1_stops__board"] = [round(s.distance(pcb_solid), 5) for s in j1_stops()]
+    gaps["J1_stops__J1"] = [round(s.distance(j1), 5) for s in j1_stops()]
+    left, right, rear = j1_brace()
+    gaps["J1_shoulders__J1"] = [round(s.distance(j1), 5) for s in (left, right)]
+    gaps["J1_rear__J1"] = round(rear.distance(j1), 5)
+    # The closest part of the tray need not be a terminal-side insert post.
+    shunt_parts = [s for k, s in pcba.items() if k.startswith("shunt:")]
+    # Verify the entire closed bottom and measure from the actual screw tip.
+    # No tab overhang on either side of the divider. Keep its full root.
+    strip = block(LAND_INNER_X, J2_RIGHT, TAB[1] - 5.6, TAB[1] + 5.6, LEDGE, LIP)
+    root = block(LAND_INNER_X, J2_RIGHT, 123.4, 125, LEDGE, LIP)
+    assert strip.cut(root).intersect(parts["cover"]).Volume() < 1e-6
+    assert root.cut(parts["cover"]).Volume() < 1e-6
+    assert TAB[1] == FIXED[1][1]
+    floor = pin(*TAB, DECK, TAB_BOTTOM, M3_POCKET)
+    assert floor.cut(parts["panel"]).Volume() < 1e-6
+    assert TAB_BOTTOM - DECK >= 1.20 - 1e-6
+    bolt = hardware["M3_lid"]
+    tip_gap = min(bolt.distance(s) for s in shunt_parts)
+    assert tip_gap >= 3.70 - 1e-5
+    report["tab_mm"] = {
+        "centre": TAB, "insert_length": TAB_INSERT, "hole_depth": round(LEDGE - TAB_BOTTOM, 4),
+        "bottom_thickness": round(TAB_BOTTOM - DECK, 4),
+        "end_to_floor": round(bounds(bolt)[2] - TAB_BOTTOM, 4),
+        "end_to_shunt": round(tip_gap, 4),
+        "panel_to_shunt": round(min(floor.distance(s) for s in shunt_parts), 4),
+    }
+    cell = next(s for k, s in pcba.items() if k.startswith("cell:"))
+    cx, cy = POS["BT1"]
+    wall = block(185, RIGHT, cy - CELL_RADIUS, cy + CELL_RADIUS, 1.72, 4.31)
+    assert wall.cut(parts["cover"]).Volume() < 1e-6
+    pcb_edge = bounds(pcb_solid.intersect(block(180, RIGHT, cy - 1, cy + 1, 0, 1.5)))[3]
+    assert abs(pcb_edge - CELL_EDGE - 0.20) < 1e-5
+    travel = cell.distance(wall)
+    assert abs(travel - 1.00) < 1e-5 and gaps["cell__cover"] == 1.00
+    assert cell.translate((travel, 0, 0)).intersect(parts["cover"]).Volume() < 1e-6
+    assert cell.translate((travel + 0.01, 0, 0)).intersect(parts["cover"]).Volume() > 1e-6
+    report["cell_mm"] = {"xy": [cx, cy], "edge": CELL_EDGE, "edge_margin": round(pcb_edge - CELL_EDGE, 4),
+                         "stop_x": bounds(wall)[0],
+                         "travel": round(travel, 4), "tray_exit": side["withdrawal_clearance"]["BT1"]}
+    gaps["left_posts__shunt"] = [
+        round(min(pin(*xy, FLOOR, DECK, LEFT_D).distance(s) for s in shunt_parts), 5)
+        for xy in FIXED[:3]
+    ]
+    gaps["rear_pad__shunt"] = round(min(rear_pad().distance(s) for s in shunt_parts), 5)
+    assert min(gaps["left_posts__shunt"]) >= 2.0
+    assert gaps["shunt__tray"] >= 0.90, "Review remaining shunt clearances"
+    # Include the inclined webs in the driver clearance, not just the case walls.
+    above_seat = parts["tray"].intersect(block(81, 203, 70, 175, MOUNT_SEAT + 0.01, 25))
+    gaps["mount_tool__wall"] = []
+    for x, y in EARS:
+        driver = pin(x, y, MOUNT_SEAT + 0.01, 55, 11)
+        clearance = min(driver.distance(part) for part in (above_seat, parts["cover"], parts["panel"]))
+        gaps["mount_tool__wall"].append(round(clearance, 5))
+        assert clearance >= 0.50 - 1e-6
+        land = pin(x, y, BOTTOM, MOUNT_SEAT, 12).cut(pin(x, y, BOTTOM - 1, MOUNT_SEAT + 1, 5.6))
+        assert land.cut(parts["tray"]).Volume() < 1e-6
+    report["mount_mm"] = {
+        "base": MOUNT_SEAT - BOTTOM, "hole": 5.6, "flat_land_diameter": 12,
+        "projection": 12.5, "width": 16, "web": 1.9, "web_opening": 12.2,
+        "web_rise_at_wall": 5, "web_run": 11, "return_radius": 3, "tip_radius": 2.5,
+    }
+    gaps["left_knurl__shunt"] = round(min(
+        pin(*xy, DECK - 4, DECK, 4.6).distance(s)
+        for xy in FIXED[:3] for s in shunt_parts), 5)
+    assert gaps["left_knurl__shunt"] >= 3.70
+    gaps["outer_knurl__board"] = round(pin(*OUTER, OUTER_INSERT - 4,
+        OUTER_INSERT, 4.6).distance(pcb_solid), 5)
+    assert gaps["J1_shoulders__J1"] == [J1_TOP_GAP, J1_TOP_GAP]
+    assert gaps["J1_rear__J1"] == J1_REAR_GAP
+    assert gaps["J1__cover"] == min(J1_TOP_GAP, J1_REAR_GAP)
+    assert min(gaps["outer_insert__board"], gaps["outer_screw__board"]) >= 0.50, "Check the LV corner chamfer"
+    assert gaps["J1_stops__board"] == [J1_GAP, J1_GAP]
+    assert min(gaps["J1_stops__J1"]) >= 0.70
+    envelope = report["envelope_mm"]
+    envelope["pcb_xy"] = [round(substrate[i+3] - substrate[i], 4) for i in range(2)]
+    assert envelope["pcb_xy"] == [67.65, 77.5] and abs(substrate[4] + 79.5) < 1e-4
+    envelope["body_xyz"] = [round(boxes["cover"][3] - boxes["panel"][0], 4),
+                            round(REAR - FRONT, 4), round(SEAT - BOTTOM, 4)]
+    assert envelope["body_xyz"][:2] == [92.0, 94.0]
+    envelope["body_x"] = [LEFT, RIGHT]
+    envelope["left_post_diameter"] = LEFT_D
+    envelope["mount_pitch"] = [EARS[2][0] - EARS[0][0], round(EARS[1][1] - EARS[0][1], 4)]
+    assert envelope["mount_pitch"] == [104, 78]
+    envelope["INV_front_inset"] = round(min(-b[4] for n, b in boxes.items()
+                                            if n.startswith("F1:")) - FRONT, 4)
+    assert envelope["INV_front_inset"] > 0
+    return report
+
+
+def check_inserts(parts, report):
+    # Measure an unbroken radial wall in the insert zone, including any recesses.
+    # https://www.igo3d.com/mediafiles/Sonstiges/Ruthex/ruthex_Datenblatt_RX-Serie.pdf
+    records = report["insert_walls_mm"] = []
+    def inspect(name, owner, xy, top, bore, minimum, depth):
+        solid = parts[owner]
+        core = pin(*xy, top - depth, top + 0.01, bore)
+        length = TAB_INSERT if name == "M3_lid" else 4.0
+        assert depth >= length + 1 - 1e-6 and core.intersect(solid).Volume() < 1e-6, (name, xy)
+        def has_wall(width):
+            annulus = pin(*xy, top - length, top, bore + 2 * width).cut(core)
+            return annulus.cut(solid).Volume() < 1e-7
+        assert has_wall(minimum), (name, xy)
+        lo, hi = round(minimum * 100), 500
+        while lo + 1 < hi:
+            mid = (lo + hi) // 2
+            if has_wall(mid / 100):
+                lo = mid
+            else:
+                hi = mid
+        records.append(dict(group=name, xy=xy, part=owner, bore=bore, insert_length=length,
+                            min_required=minimum, wall=lo / 100, depth=round(depth, 4)))
+    for name, (coords, _, top, end) in SHELL_FASTENERS.items():
+        for xy in coords:
+            inspect(name, "panel" if name == "M3_lid" else "tray", xy, top,
+                    M3_POCKET, 1.6, top - end)
+    for xy in FLANGE:
+        inspect("M4_F1", "panel", xy, SEAT, M4_POCKET, 2.1, 6)
+    assert len(records) == 15
+
+
+def save_parts(output, parts, hardware, pcba, *, plate=False):
+    model = cq.Assembly(name="FSK_v2_FDM_F_outer")
+    colors = {
+        "tray": "343F4B",
+        "PMMA_D6": "25CC80", "PMMA_D7": "FA463A", "M10_NL10_pair": "DBC187",
+        "panel": "27333F",
+        "cover": "E1E4E4",
+        "LED": "EFBA65",
+        "shunt": "C68054",
+        "board": "19544E",
+        "gasket": "37404A",
+        "F1": "191E22",
+        "cell": "C3C5CA",
+        "component": "464B52",
+        "J1": "ECE9D9",
+        "J2": "ECE9D9",
+        "USB": "BCC7D1",
+    }
+
+    def color(name):
+        return cq.Color(*(v / 255 for v in bytes.fromhex(colors.get(name, "697580"))), 1.0, True)
+
+    data = {}
+    for name, s in parts.items():
+        assert s.isValid() and len(s.Solids()) == 1, name
+        file = output / (name + ".step")
+        s.exportStep(str(file))
+        back = cq.importers.importStep(str(file)).val()
+        assert back.isValid() and len(back.Solids()) == 1 and abs(back.Volume() - s.Volume()) < 0.001
+        # All STLs are exported in their support-free bed orientations.
+        flat = s
+        if name == "cover":
+            flat = s.rotate((0, 0, 0), (1, 0, 0), 180)
+        flat = flat.translate(tuple(-v for v in bounds(flat)[:3]))
+        path = output / (name + ".stl")
+        flat.exportStl(str(path), tolerance=0.018, angularTolerance=0.1, relative=False)
+        mesh = trimesh.load_mesh(path)
+        assert mesh.is_volume and mesh.body_count == 1 and abs(mesh.volume / s.Volume() - 1) < 0.001, (
+            name
+        )
+        # Inclination away from vertical for downward facing facets, excluding
+        # the bed. Axis-aligned walls and upward faces need no support.
+        elevated = mesh.triangles_center[:, 2] > 0.0001
+        slope = math.degrees(math.asin(max(0.0, -mesh.face_normals[elevated, 2].min())))
+        # Counterbores face the bed on the lid. The four flat seats are
+        # short bridges, measured separately from ordinary overhangs.
+        if slope >= 45:
+            assert name == "cover", (name, slope)
+            faces = mesh.triangles[elevated & (mesh.face_normals[:, 2] <= -math.sqrt(0.5))]
+            for triangle in faces:
+                assert any(all(abs(z - BORE_DEPTH) < 1e-4 and
+                               math.hypot(x + 131.5 - cx, y + FRONT - cy) <= BORE_DIA / 2 + 1e-4
+                               for x, y, z in triangle) for cx, cy in LID_SCREWS), triangle
+
+        data[name] = {
+            "max_overhang_from_vertical_deg": round(slope, 3),
+            "bed_contact_mm2": round(mesh.area_faces[~elevated].sum(), 2),
+            "bounds_mm": [round(v, 5) for v in bounds(s)],
+            "volume_mm3": round(s.Volume(), 3),
+            "step_valid": True,
+            "stl_closed": True,
+            "triangles": len(mesh.faces),
+        }
+        model.add(s, name=name, color=color(name))
+    model.export(str(output / "housing.step"))
+    shells = cq.importers.importStep(str(output / "housing.step")).val()
+    assert len(shells.Solids()) == 3 and shells.isValid()
+    fittings = cq.Assembly(name="Fasteners_simplified")
+    for name, s in hardware.items():
+        fittings.add(s, name=name, color=color(name))
+    model.add(fittings)
+    board = cq.Assembly(name="KiCad")
+    for tag in sorted({k.split(":")[0] for k in pcba}):
+        group = cq.Compound.makeCompound([s for k, s in pcba.items() if k.startswith(tag + ":")])
+        board.add(group, name=tag, color=color(tag))
+    model.add(board)
+    assembly = output / "assembly.step"
+    model.export(str(assembly))
+    back = cq.importers.importStep(str(assembly)).val()
+    assert len(back.Solids()) == len(pcba) + len(parts) + sum(len(s.Solids()) for s in hardware.values())
+    data["assembly"] = {"solids": len(back.Solids()), "bounds_mm": [round(v, 5) for v in bounds(back)]}
+    plan = ezdxf.new("R2010", units=ezdxf.units.MM)
+    plan.layers.add("HOLES", color=3)
+    plan.layers.add("WALL_EXTENTS", color=8)
+    view = plan.modelspace()
+    for x, y in EARS:
+        view.add_circle((x-MOUNT_CX, 122.55-y), 2.8, dxfattribs={"layer":"HOLES"})
+    y0, y1 = 122.55 - REAR, 122.55 - FRONT
+    half_width = (RIGHT - LEFT) / 2
+    view.add_lwpolyline([(-half_width, y0), (half_width, y0), (half_width, y1), (-half_width, y1)],
+                        close=True, dxfattribs={"layer":"WALL_EXTENTS"})
+    plan.saveas(output / "mounting.dxf")
+    if plate:
+        print_plate(output)
+    save_coupon(output, parts["cover"])
+    return data
+
+
+def save_coupon(output, lid):
+    """Small replica of the two full-depth bores, roof and USB-side light skirt."""
+    coupon = lid.intersect(block(177.5, 187.5, 125.5, 137.2, 1.5, 24)).clean()
+    assert coupon.isValid() and len(coupon.Solids()) == 1
+    flat = coupon.rotate((0, 0, 0), (1, 0, 0), 180)
+    flat = flat.translate(tuple(-v for v in bounds(flat)[:3]))
+    path = output / "PMMA-test.stl"
+    flat.exportStl(str(path), tolerance=0.018, angularTolerance=0.1, relative=False)
+    mesh = trimesh.load_mesh(path)
+    assert mesh.is_volume and mesh.body_count == 1
+
+
+def print_plate(output):
+    """Portable geometry-only 3MF. No machine instructions or printer profile."""
+    objects, build = [], []
+    for i, (name, turn, x, y) in enumerate(
+        [("tray", True, 6, 6), ("cover", True, 6, 117.5), ("panel", False, 106, 6)], 1
+    ):
+        mesh = trimesh.load_mesh(output / (name + ".stl"))
+        if turn:
+            mesh.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [0, 0, 1]))
+        mesh.apply_translation([x, y, 0] - mesh.bounds[0])
+        vertices = "".join(f'<vertex x="{a:.6f}" y="{b:.6f}" z="{c:.6f}"/>' for a, b, c in mesh.vertices)
+        faces = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in mesh.faces)
+        objects.append(
+            f'<object type="model" id="{i}" name="{name}"><mesh><vertices>{vertices}</vertices><triangles>{faces}</triangles></mesh></object>'
+        )
+        build.append(f'<item objectid="{i}"/>')
+    with zipfile.ZipFile(output / "print.3mf", "w", zipfile.ZIP_DEFLATED) as f:
+        f.writestr(
+            "[Content_Types].xml",
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>',
+        )
+        f.writestr(
+            "_rels/.rels",
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="r1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>',
+        )
+        f.writestr(
+            "3D/3dmodel.model",
+            '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources>'
+            + "".join(objects)
+            + "</resources><build>"
+            + "".join(build)
+            + "</build></model>",
+        )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=DEFAULT)
+    parser.add_argument("--plate", action="store_true", help="Also export print plates")
+    args = parser.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    if not __debug__:
+        raise RuntimeError("CAD validation requires Python assertions")
+    if placements() != POS:
+        raise RuntimeError("Footprints changed during startup")
+    digest = hashlib.sha256(BOARD.read_bytes()).hexdigest()
+    # The remaining interfaces are fixed datums of the current revision.
+    for ref, expected in {
+        "BT1": (179.25, 106.18),
+        "H1": (180.30, 137.51),
+        "H2": (146.70, 149.90),
+        "J1": (157.5, 89.3),
+        "J2": (146.75, 89.3),
+        "J3": (173.7, 121.7),
+        "J4": (181.8, USB_Y),
+        "J5": (148.05, 145.48),
+        "J6": (124.75, 122.55),
+    }.items():
+        assert POS[ref] == expected, f"Review the changed interface at {ref}"
+    assert LEDS == [(182.25, 133.60), (182.25, 130.60)], "Review PMMA alignment"
+    with tempfile.TemporaryDirectory() as work:
+        file = Path(work) / "pcba.step"
+        file.touch()
+        subprocess.run(
+            [
+                "kicad-cli",
+                "pcb",
+                "export",
+                "step",
+                "--subst-models",
+                "--force",
+                "-o",
+                str(file),
+                str(BOARD),
+            ],
+            check=True,
+        )
+        pcba = placed_pcba(file)
+    pieces, bolts = make(), hardware()
+    report = check_fit(pieces, bolts, pcba)
+    report["board_sha256"] = digest
+    report["kicad"] = subprocess.check_output(["kicad-cli", "version"], text=True).strip()
+    report["centres_drawing_mm"] = {
+        "F1": F1, "PCB": PCB, "D6_D7": LEDS, "PMMA": GUIDES, "mount": EARS, "outer_screw": OUTER,
+    }
+    assert digest == hashlib.sha256(BOARD.read_bytes()).hexdigest(), "Board changed during check"
+    if report["collisions"]:
+        raise RuntimeError(report["collisions"])
+    print("Clearances", report["gap_mm"], flush=True)
+
+    report["models"] = save_parts(args.out, pieces, bolts, pcba, plate=args.plate)
+    assert digest == hashlib.sha256(BOARD.read_bytes()).hexdigest(), "Board changed during export"
+    lohi = report["models"]["assembly"]["bounds_mm"]
+    report["envelope_mm"]["assembly_xyz"] = [round(lohi[i+3]-lohi[i], 4) for i in range(3)]
+    (args.out / "check.json").write_text(json.dumps(report, indent=2) + "\n")
+    print("Verified", args.out)
+
+
+if __name__ == "__main__":
+    main()
