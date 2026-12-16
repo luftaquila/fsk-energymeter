@@ -2,12 +2,9 @@
 # requires-python = ">=3.11,<3.14"
 # dependencies = ["cadquery==2.8.0"]
 # ///
-"""Build the project's five simplified STEP models for KiCad.
+"""Build the project's simplified STEP models for KiCad.
 
-Dimensions are in millimetres. +Y is opposite to footprint screen Y, and
-Z=0 is the top copper seating plane. The models approximate the installed
-envelope and contact locations. Moving parts and internal details are
-simplified. Manufacturer STEP files are independent of this script.
+Units mm, +Y opposite to footprint screen Y, Z=0 on the top copper.
 """
 
 import argparse
@@ -129,7 +126,20 @@ def usb_c():
     return a
 
 
+def dsk36():
+    """Hongjiacheng DSK36, SOD-123FL, maximum envelope. Pin 1 is the cathode."""
+    # DSK32-DSK320 Rev 2.0 p3, dimensions in the millimetre column.
+    # https://datasheet.lcsc.com/datasheet/pdf/cfdd0fc30ba195ef28db07347e61c981.pdf
+    a = cq.Assembly(name="DSK36")
+    add(a, box(0, 0, 0.20, 2.85, 1.90, 0.99).edges("|Z").fillet(0.09), "moulding", BLACK)
+    add(a, box(-0.97, 0, 1.19, 0.34, 1.88, 0.01), "cathode_band", METAL)
+    for x, name in [(-1.575, "cathode"), (1.575, "anode")]:
+        add(a, box(x, 0, 0, 0.75, 1.10, 0.20), name, METAL)
+    return a
+
+
 MODELS = {
+    "DSK36": dsk36,
     "MY-927-01_with_CR927": battery,
     "RV-8263-C8": rtc,
     "FXL0630": inductor,

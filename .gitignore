@@ -8,6 +8,7 @@ dist-single/
 # KiCAD
 \#auto_saved_files#
 *.lck
+.history/
 
 # clangd
 .cache
