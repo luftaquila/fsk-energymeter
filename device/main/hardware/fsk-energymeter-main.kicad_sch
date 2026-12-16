@@ -3895,7 +3895,7 @@
 					)
 				)
 			)
-			(property "Description" "WROOM-1 v0.5 pin map and land pattern; memory SKU pending"
+			(property "Description" "ESP32-S31-WROOM-1 family, v0.5 pin map and land pattern"
 				(at 0 -10.16 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -11400,7 +11400,7 @@
 		)
 		(uuid "139b3698-7244-4303-8f7c-1264a7d263a8")
 	)
-	(label "USB_FS_DP"
+	(label "USB_FS_DM"
 		(at 353.06 228.6 0)
 		(effects
 			(font
@@ -11540,7 +11540,7 @@
 		)
 		(uuid "4f8f7987-09af-493a-9a6a-8d729387e1d0")
 	)
-	(label "USB_FS_DM"
+	(label "USB_FS_DP"
 		(at 353.06 241.3 0)
 		(effects
 			(font
@@ -13031,7 +13031,7 @@
 				)
 			)
 		)
-		(property "Value" "SS36"
+		(property "Value" "DSK36"
 			(at 35.56 198.12 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13041,7 +13041,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SMA"
+		(property "Footprint" "fsk-energymeter-common:D_DSK36_SOD-123FL"
 			(at 35.56 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -13052,7 +13052,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/cfdd0fc30ba195ef28db07347e61c981.pdf"
 			(at 35.56 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -13074,7 +13074,7 @@
 				)
 			)
 		)
-		(property "MPN" "SS36"
+		(property "MPN" "DSK36"
 			(at 35.56 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -13085,7 +13085,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C7420367"
+		(property "LCSC" "C22466353"
 			(at 35.56 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -13118,7 +13118,7 @@
 				)
 			)
 		)
-		(property "Electrical Value" "SS36"
+		(property "Electrical Value" "DSK36"
 			(at 35.56 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -13484,7 +13484,7 @@
 				)
 			)
 		)
-		(property "Function" "Shunt below PCB; sense pins soldered into 1.8mm round plated holes at 3.429mm pitch. Ohmite alternative has a different footprint. Main current stays in shunt/busbars."
+		(property "Function" "Shunt above PCB on component side; sense pins soldered into 1.8mm round plated holes at 3.429mm pitch. Ohmite alternative has a different footprint. Main current stays in shunt/busbars."
 			(at 29.21 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -14571,7 +14571,7 @@
 				)
 			)
 		)
-		(property "Value" "SS36"
+		(property "Value" "DSK36"
 			(at 35.56 177.8 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14581,7 +14581,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SMA"
+		(property "Footprint" "fsk-energymeter-common:D_DSK36_SOD-123FL"
 			(at 35.56 181.61 0)
 			(hide yes)
 			(show_name no)
@@ -14592,7 +14592,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/cfdd0fc30ba195ef28db07347e61c981.pdf"
 			(at 35.56 181.61 0)
 			(hide yes)
 			(show_name no)
@@ -14614,7 +14614,7 @@
 				)
 			)
 		)
-		(property "MPN" "SS36"
+		(property "MPN" "DSK36"
 			(at 35.56 181.61 0)
 			(hide yes)
 			(show_name no)
@@ -14625,7 +14625,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C7420367"
+		(property "LCSC" "C22466353"
 			(at 35.56 181.61 0)
 			(hide yes)
 			(show_name no)
@@ -14658,7 +14658,7 @@
 				)
 			)
 		)
-		(property "Electrical Value" "SS36"
+		(property "Electrical Value" "DSK36"
 			(at 35.56 181.61 0)
 			(hide yes)
 			(show_name no)
@@ -16688,7 +16688,7 @@
 				)
 			)
 		)
-		(property "Value" "SS36"
+		(property "Value" "DSK36"
 			(at 35.56 187.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16698,7 +16698,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SMA"
+		(property "Footprint" "fsk-energymeter-common:D_DSK36_SOD-123FL"
 			(at 35.56 191.77 0)
 			(hide yes)
 			(show_name no)
@@ -16709,7 +16709,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/cfdd0fc30ba195ef28db07347e61c981.pdf"
 			(at 35.56 191.77 0)
 			(hide yes)
 			(show_name no)
@@ -16731,7 +16731,7 @@
 				)
 			)
 		)
-		(property "MPN" "SS36"
+		(property "MPN" "DSK36"
 			(at 35.56 191.77 0)
 			(hide yes)
 			(show_name no)
@@ -16742,7 +16742,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C7420367"
+		(property "LCSC" "C22466353"
 			(at 35.56 191.77 0)
 			(hide yes)
 			(show_name no)
@@ -16775,7 +16775,7 @@
 				)
 			)
 		)
-		(property "Electrical Value" "SS36"
+		(property "Electrical Value" "DSK36"
 			(at 35.56 191.77 0)
 			(hide yes)
 			(show_name no)
@@ -22722,7 +22722,7 @@
 				)
 			)
 		)
-		(property "Pin mapping" "1=FS5V 2=D+ 3=D- 4=LV_GND 5=BOOT_N 6=EN"
+		(property "Pin mapping" "1=D- 2=MCU_EN 3=VBUS_FS 4=GND 5=BOOT_N 6=D+"
 			(at 369.57 233.68 0)
 			(hide yes)
 			(show_name no)
@@ -27151,7 +27151,7 @@
 				)
 			)
 		)
-		(property "MPN" "PTFR0402B7K50P9"
+		(property "MPN" "ARG02BTC7501"
 			(at 38.1 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -27162,7 +27162,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2692733"
+		(property "LCSC" "C2984427"
 			(at 38.1 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -28226,7 +28226,7 @@
 				)
 			)
 		)
-		(property "Value" "ESP32-S31-WROOM-1"
+		(property "Value" "ESP32-S31-WROOM-1-N8R16V"
 			(at 190.5 236.22 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28258,7 +28258,7 @@
 				)
 			)
 		)
-		(property "Description" "ESP32-S31-WROOM-1 v0.5 pin map and land pattern assigned; memory suffix pending"
+		(property "Description" "ESP32-S31-WROOM-1-N8R16V, 8 MB Quad SPI flash, 16 MB Octal SPI PSRAM"
 			(at 190.5 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -28269,7 +28269,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESP32-S31-WROOM-1 (memory suffix TBD)"
+		(property "MPN" "ESP32-S31-WROOM-1-N8R16V"
 			(at 190.5 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -28280,7 +28280,7 @@
 				)
 			)
 		)
-		(property "LCSC" "N/A - exact memory SKU pending"
+		(property "LCSC" "N/A - external procurement"
 			(at 190.5 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -28291,7 +28291,7 @@
 				)
 			)
 		)
-		(property "JLC Class" "Procurement pending"
+		(property "JLC Class" "Not assigned"
 			(at 190.5 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -28302,7 +28302,7 @@
 				)
 			)
 		)
-		(property "Selection" "Module family selected; footprint assigned 2026-11-12; memory SKU deferred"
+		(property "Selection" "Selected 2026-12-17 (8 MB flash / 16 MB PSRAM)"
 			(at 190.5 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -28324,7 +28324,7 @@
 				)
 			)
 		)
-		(property "Electrical Value" "ESP32-S31-WROOM-1 SKU TBD"
+		(property "Electrical Value" "ESP32-S31-WROOM-1-N8R16V"
 			(at 190.5 170.18 0)
 			(hide yes)
 			(show_name no)

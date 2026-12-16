@@ -850,7 +850,7 @@
 				)
 			)
 		)
-		(property "Description" "WROOM-1 v0.5 pin map and land pattern; memory SKU pending"
+		(property "Description" "ESP32-S31-WROOM-1 family, v0.5 pin map and land pattern"
 			(at 0 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
