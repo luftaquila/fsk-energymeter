@@ -7,6 +7,7 @@ on:
     paths:
       - 'device/common/hardware/**'
       - 'device/main/hardware/**'
+      - 'device/wireless/hardware/**'
       - '.github/workflows/kicad.yml'
   workflow_call:
   workflow_dispatch:
@@ -16,7 +17,21 @@ permissions:
 
 jobs:
   schematic:
+    name: schematic (${{ matrix.device }})
     runs-on: ubuntu-24.04
+    strategy: &boards
+      fail-fast: false
+      matrix:
+        include:
+          - device: main
+            project: fsk-energymeter-main
+            artifact: fsk-energymeter-main
+          - device: wireless
+            project: fsk-energymeter-wireless
+            artifact: fsk-energymeter-wireless
+    env: &paths
+      HARDWARE: device/${{ matrix.device }}/hardware
+      PROJECT: ${{ matrix.project }}
     steps:
       - uses: actions/checkout@v4
 
@@ -34,17 +49,17 @@ jobs:
       - name: Export schematic and netlist
         run: |
           mkdir -p kicad
-          kicad-cli sch export svg device/main/hardware/fsk-energymeter-main.kicad_sch -o kicad/ --no-background-color
-          kicad-cli sch export netlist device/main/hardware/fsk-energymeter-main.kicad_sch --format kicadxml -o kicad/fsk-energymeter-main.net.xml
-          rsvg-convert --background-color white --width 8000 kicad/fsk-energymeter-main.svg -o kicad/fsk-energymeter-main-schematic.png
+          kicad-cli sch export svg "$HARDWARE/$PROJECT.kicad_sch" -o kicad/ --no-background-color
+          kicad-cli sch export netlist "$HARDWARE/$PROJECT.kicad_sch" --format kicadxml -o "kicad/$PROJECT.net.xml"
+          rsvg-convert --background-color white --width 8000 "kicad/$PROJECT.svg" -o "kicad/$PROJECT-schematic.png"
 
       - name: Check schematic ERC
         run: |
-          kicad-cli sch erc device/main/hardware/fsk-energymeter-main.kicad_sch --format json --severity-error --severity-warning -o kicad/fsk-energymeter-main-erc.json
+          kicad-cli sch erc "$HARDWARE/$PROJECT.kicad_sch" --format json --severity-error --severity-warning -o "kicad/$PROJECT-erc.json"
           python3 - <<'PY'
-          import json
+          import json, os
           from collections import Counter
-          report = json.load(open("kicad/fsk-energymeter-main-erc.json"))
+          report = json.load(open(f"kicad/{os.environ['PROJECT']}-erc.json"))
           findings = [v for sheet in report["sheets"] for v in sheet["violations"]]
           print("All ERC findings:", Counter((v["severity"], v["type"]) for v in findings))
           raise SystemExit(any(v["severity"] == "error" for v in findings))
@@ -55,12 +70,15 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
-          name: fsk-energymeter-main-schematic
+          name: ${{ matrix.artifact }}-schematic
           path: kicad/
           if-no-files-found: error
 
   pcb:
+    name: pcb (${{ matrix.device }})
     runs-on: ubuntu-24.04
+    strategy: *boards
+    env: *paths
     steps:
       - uses: actions/checkout@v4
 
@@ -69,7 +87,7 @@ jobs:
       - name: Check PCB routing and schematic parity
         run: |
           mkdir -p kicad-pcb
-          kicad-cli pcb drc device/main/hardware/fsk-energymeter-main.kicad_pcb --refill-zones --schematic-parity --format json -o kicad-pcb/drc.json
+          kicad-cli pcb drc "$HARDWARE/$PROJECT.kicad_pcb" --refill-zones --schematic-parity --format json -o kicad-pcb/drc.json
           python3 - <<'PY'
           import json
           from collections import Counter
@@ -83,7 +101,7 @@ jobs:
 
       # The KiCad package installs pcbnew for Ubuntu's system Python.
       - name: Check pad-to-pad length matching
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.device == 'main' }}
         run: |
           mkdir -p kicad-pcb
           /usr/bin/python3 device/common/hardware/tools/check_routing_lengths.py --json kicad-pcb/lengths.json
@@ -91,12 +109,12 @@ jobs:
       - name: Export PCB views
         if: ${{ always() }}
         run: |
-          kicad-cli pcb export svg device/main/hardware/fsk-energymeter-main.kicad_pcb --layers F.Cu,F.Silkscreen,Edge.Cuts --mode-single --fit-page-to-board --exclude-drawing-sheet -o kicad-pcb/top.svg
-          kicad-cli pcb export svg device/main/hardware/fsk-energymeter-main.kicad_pcb --layers B.Cu,Edge.Cuts --mode-single --fit-page-to-board --exclude-drawing-sheet -o kicad-pcb/bottom.svg
+          kicad-cli pcb export svg "$HARDWARE/$PROJECT.kicad_pcb" --layers F.Cu,F.Silkscreen,Edge.Cuts --mode-single --fit-page-to-board --exclude-drawing-sheet -o kicad-pcb/top.svg
+          kicad-cli pcb export svg "$HARDWARE/$PROJECT.kicad_pcb" --layers B.Cu,Edge.Cuts --mode-single --fit-page-to-board --exclude-drawing-sheet -o kicad-pcb/bottom.svg
 
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
-          name: fsk-energymeter-main-pcb
+          name: ${{ matrix.artifact }}-pcb
           path: kicad-pcb/
           if-no-files-found: error
