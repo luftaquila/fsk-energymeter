@@ -1,0 +1,5 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "fsk-energymeter-wireless")(type "KiCad")(uri "${KIPRJMOD}/footprints/fsk-energymeter-wireless.pretty")(options "")(descr "FSK wireless P1"))
+  (lib (name "fsk-energymeter-common")(type "KiCad")(uri "${KIPRJMOD}/../../common/hardware/footprints/fsk-energymeter-common.pretty")(options "")(descr "Footprints shared by the main and wireless boards"))
+)
