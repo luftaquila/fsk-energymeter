@@ -80,14 +80,17 @@ HEAD_SEAT = SEAT - BORE_DEPTH
 HEAD_TOP = HEAD_SEAT + HEAD_H
 # Lower the ledges locally so the bore still has 1.90 mm of solid backing.
 LEDGE = SEAT - 5.20
-# ruthex RX-M3Sx4.0: min. w = 1.6 measured from the diameter 4 bore.
+# M3 inserts need a 1.6 wall measured from the 4.4 bore (CNC Kitchen M3 x 4 x 5, length x knurl).
 LEFT_D, NOSE_D = 8.00, 7.20
+# The tray half of the LV corner holds the insert and matches the other M3 posts.
+# The PCB corner rests on it. The cover half stays at NOSE_D beside C9.
+CORNER_D = 8.00
 NOSE_POCKET = NOSE_D + 0.20
 OUTER_INSERT = -0.60
 OUTER_FLOOR = -8.00
 TAB = (137.1, (FRONT + REAR) / 2)
 LAND_INNER_X = 145.0  # Common inner face of the straight bearing strips and tab.
-# CNC Kitchen M3 x 3 at the panel tab only. The blind hole opens upward.
+# M3 x 3 x 5 at the panel tab only. The blind hole opens upward.
 TAB_INSERT = 3.0
 TAB_BOTTOM = LEDGE - (TAB_INSERT + 1.0)
 CELL_RADIUS = 4.75
@@ -141,7 +144,12 @@ J1_LATCH_TOP = PCB_SEAT + 15.0
 J2_OPEN_TOP = LEDGE  # One continuous underside from the terminal panel to the web.
 MOLEX_SHOULDER = PCB_SEAT + 10.0
 MOLEX_OPEN_TOP = MOLEX_SHOULDER + 0.50
-M3_POCKET, M4_POCKET = 4.0, 5.6  # ruthex RX-M3Sx4.0, RX-M4Sx4.0
+# Knurled inserts, length x knurl: M3 x 5 x 5 (tab M3 x 3 x 5) and M4 x 5 x 6.
+# Bore = knurl - 0.6, as in the CNC Kitchen table (M3 5.0 -> 4.4, M4 6.3 -> 5.7).
+M3_KNURL, M3_INSERT, M3_POCKET = 5.0, 5.0, 4.4
+M4_INSERT, M4_POCKET = 5.0, 5.4
+# M3 x 12 under the panel ends this far inside its insert (4.9 of 5 engaged).
+SHORT_END = 0.10
 # Keep the window axis independent of the contact faces.
 USB_WINDOW = (9.54, 3.76)
 USB_RADIUS = 1.80
@@ -156,7 +164,8 @@ GUIDE_SKIRT_Z = SIDE_TOP  # Divider and side skirt end in the same plane.
 SHELL_FASTENERS = {
     "M3_panel": (FIXED[:3], 12, DECK, DECK - 7.2),
     "M3_rear": ([REAR_JOINT], 12, DECK, DECK - 7.2),
-    "M3_right": (SERVICE, 20, SIDE_TOP, SIDE_TOP - 7.2),
+    # Both front corners take M3 x 25 into holes ending at OUTER_FLOOR.
+    "M3_right": (SERVICE, 25, SIDE_TOP, OUTER_FLOOR),
     "M3_lid": ([TAB], 5, LEDGE, TAB_BOTTOM),
     "M3_outer": ([OUTER], 25, OUTER_INSERT, OUTER_FLOOR),
 }
@@ -225,7 +234,7 @@ def j1_stops():
 def corner_support(upper):
     """Stop at opposite faces of the PCB rather than slotting a tall post."""
     a, b = (PRESS_Z, LIP) if upper else (FLOOR, 0)
-    return pin(*OUTER, a, b, NOSE_D)
+    return pin(*OUTER, a, b, NOSE_D if upper else CORNER_D)
 
 
 def counterbore(x, y):
@@ -330,7 +339,7 @@ def tray():
         pin(*OUTER, 0, OUTER_SEAT + 1, NOSE_POCKET),
         pin(*OUTER, OUTER_FLOOR, OUTER_SEAT + 1, M3_POCKET),
         *pattern(FIXED, DECK - 7.2, DECK + 1, M3_POCKET),
-        *pattern(SERVICE, SIDE_TOP - 7.2, SIDE_TOP + 1, M3_POCKET),
+        *pattern(SERVICE, OUTER_FLOOR, SIDE_TOP + 1, M3_POCKET),
         *pattern(EARS, BOTTOM - 1, MOUNT_SEAT + 1, 5.6),
     )
 
@@ -455,7 +464,7 @@ def cover():
     )
 
 
-def insert_group(centres, top, pocket, thread, length=4.0):
+def insert_group(centres, top, pocket, thread, length=M3_INSERT):
     # Installed envelope inside the bore. Knurl interference and displaced polymer
     # are not simulated. 0.05 mm radial clearance at simplified thread.
     return cq.Compound.makeCompound(
@@ -507,7 +516,7 @@ def hardware():
     items["M3_service_insert"] = insert_group(SERVICE, SIDE_TOP, M3_POCKET, 3)
     items["M3_outer_insert"] = insert_group([OUTER], OUTER_INSERT, M3_POCKET, 3)
     items["M3_tab_insert"] = insert_group([TAB], LEDGE, M3_POCKET, 3, TAB_INSERT)
-    items["M4_insert"] = insert_group(FLANGE, SEAT, M4_POCKET, 4)
+    items["M4_insert"] = insert_group(FLANGE, SEAT, M4_POCKET, 4, M4_INSERT)
     return items
 
 
@@ -651,8 +660,8 @@ def check_fit(parts, hardware, pcba):
             insert, = [s for s in inserts if math.hypot(s.Center().x-x, s.Center().y+y)<1e-4]
             assert abs(bounds(insert)[5] - top) < 1e-4
             insert_length = top - bounds(insert)[2]
-            assert abs(insert_length - (TAB_INSERT if group == "M3_lid" else 4.0)) < 1e-5
-            assert top - z0 >= insert_length and z0 - bottom > 0.4
+            assert abs(insert_length - (TAB_INSERT if group == "M3_lid" else M3_INSERT)) < 1e-5
+            assert top - z0 >= insert_length - SHORT_END - 1e-6 and z0 - bottom > 0.4
             actual.append([round(x, 4), round(y, 4)])
         assert sorted(actual) == sorted([round(x, 4), round(y, 4)] for x, y in points)
         for i, (x, y) in enumerate(points):
@@ -971,6 +980,12 @@ def check_fit(parts, hardware, pcba):
     for xy, dia, top in [(p, LEFT_D, DECK) for p in FIXED[:3]]:
         wall = subtract(pin(*xy, FLOOR, top, dia), pin(*xy, FLOOR - 1, top + 1, M3_POCKET))
         assert wall.cut(parts["tray"]).Volume() < 1e-5, xy
+    # The deeper USB-side hole keeps its full post wall and a closed bottom.
+    for xy in SERVICE:
+        wall = subtract(pin(*xy, FLOOR, SIDE_TOP, M3_POST_D),
+                        pin(*xy, FLOOR - 1, SIDE_TOP + 1, M3_POCKET))
+        assert wall.cut(parts["tray"]).Volume() < 1e-5, xy
+        assert pin(*xy, BOTTOM, OUTER_FLOOR, M3_POCKET).cut(parts["tray"]).Volume() < 1e-6, xy
     # Check the full wall and a thin ring outside each post down to the floor.
     posts = report["pcb_posts_mm"] = {}
     for i, (xy, d) in enumerate(zip(PCB, PCB_POST_D, strict=True), 1):
@@ -1002,7 +1017,7 @@ def check_fit(parts, hardware, pcba):
     nearest = min(min(s.distance(t) for t in (lower, upper)) for s in near_corner)
     assert nearest > 0.70, nearest
     report["corner_clamp_mm"] = {
-        "post_diameter": NOSE_D, "overlap_area_mm2": round(area, 4), "rigid_gap": PRESS_Z,
+        "post_diameter": NOSE_D, "tray_post_diameter": CORNER_D, "overlap_area_mm2": round(area, 4), "rigid_gap": PRESS_Z,
         "nominal_board_stack": PCB_SEAT, "nominal_lift": round(PRESS_Z - PCB_SEAT, 4),
         "nearest_component": round(nearest, 5),
     }
@@ -1069,11 +1084,12 @@ def check_fit(parts, hardware, pcba):
         "web_rise_at_wall": 5, "web_run": 11, "return_radius": 3, "tip_radius": 2.5,
     }
     gaps["left_knurl__shunt"] = round(min(
-        pin(*xy, DECK - 4, DECK, 4.6).distance(s)
+        pin(*xy, DECK - M3_INSERT, DECK, M3_KNURL).distance(s)
         for xy in FIXED[:3] for s in shunt_parts), 5)
-    assert gaps["left_knurl__shunt"] >= 3.70
-    gaps["outer_knurl__board"] = round(pin(*OUTER, OUTER_INSERT - 4,
-        OUTER_INSERT, 4.6).distance(pcb_solid), 5)
+    # 3.70 with the earlier 4.6 knurl. The 5.0 knurl takes 0.20 of it.
+    assert gaps["left_knurl__shunt"] >= 3.50
+    gaps["outer_knurl__board"] = round(pin(*OUTER, OUTER_INSERT - M3_INSERT,
+        OUTER_INSERT, M3_KNURL).distance(pcb_solid), 5)
     assert gaps["J1_shoulders__J1"] == [J1_TOP_GAP, J1_TOP_GAP]
     assert gaps["J1_rear__J1"] == J1_REAR_GAP
     assert gaps["J1__cover"] == min(J1_TOP_GAP, J1_REAR_GAP)
@@ -1098,12 +1114,12 @@ def check_fit(parts, hardware, pcba):
 
 def check_inserts(parts, report):
     # Measure an unbroken radial wall in the insert zone, including any recesses.
-    # https://www.igo3d.com/mediafiles/Sonstiges/Ruthex/ruthex_Datenblatt_RX-Serie.pdf
+    # https://cnckitchen.com/s/CNCKitchen_Heat-Set-Insert-Dimensions-and-Design-Guidelines.pdf
     records = report["insert_walls_mm"] = []
     def inspect(name, owner, xy, top, bore, minimum, depth):
         solid = parts[owner]
         core = pin(*xy, top - depth, top + 0.01, bore)
-        length = TAB_INSERT if name == "M3_lid" else 4.0
+        length = {"M3_lid": TAB_INSERT, "M4_F1": M4_INSERT}.get(name, M3_INSERT)
         assert depth >= length + 1 - 1e-6 and core.intersect(solid).Volume() < 1e-6, (name, xy)
         def has_wall(width):
             annulus = pin(*xy, top - length, top, bore + 2 * width).cut(core)
