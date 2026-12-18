@@ -1,11 +1,24 @@
-"""FSK wireless R5-E3 180 deg / R7-F external SMA antenna. Run with Python 3.12 and CadQuery 2.8 in a new folder.
-For the paired tray, lid and A/B adapters run mounts.py. This script checks the enclosure alone.
-BOARD, GPS, SMA and compressed seal are dimensional references, not print parts.
+# /// script
+# requires-python = ">=3.11,<3.14"
+# dependencies = ["cadquery==2.8.0"]
+# ///
+"""Print STLs of the wireless enclosure: tray and lid. FSK wireless R5-E3 180 deg / R7-F external SMA antenna.
+mounts.py writes the adapters and validate.py checks the parts. BOARD, GPS, SMA and compressed seal are
+dimensional references, not print parts.
 Prototype only. The mounting, insertion tolerance and enclosure seal need physical validation.
 """
-import cadquery as cq, math, itertools, json, os, tempfile, zipfile
-
+import argparse, itertools, math, sys
 from pathlib import Path
+
+import cadquery as cq
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "common" / "3d"))
+import cad  # noqa: E402
+
+OUT = Path(__file__).resolve().parents[3] / "output" / "wireless" / "3d"
+# The tray prints on its rear face and the lid top face down.
+PRINT = {"tray": ("TRAY", False), "lid": ("LID", True)}
+STL = dict(tolerance=.015, angular=.10)
 
 def box(a,b,c,d,z,end,r=0):
     p=cq.Workplane("XY").box(b-a,d-c,end-z, centered=(True,True,False)).translate(((a+b)/2,(c+d)/2,z))
@@ -24,14 +37,6 @@ def screw(x,y,z,length,diameter,head,h,key,reverse=False):
     base=base.edges("<Z" if reverse else ">Z").chamfer(.13)
     socket=cq.Workplane("XY",origin=(x,y,z+.43*h*sign)).polygon(6,key/math.cos(math.pi/6)).extrude(h*sign)
     return base.cut(socket).union(cq.Workplane("XY",origin=(x,y,z)).circle(diameter/2).extrude(-sign*length))
-def bb(s):
-    b=sh(s).BoundingBox()
-    return [round(a,4) for a in (b.xmin,b.xmax,b.ymin,b.ymax,b.zmin,b.zmax)]
-def clear(a,b):return round(sh(a).distance(sh(b)),3)
-def clash(a,b):
-    A,B=bb(a),bb(b)
-    if any(A[n+1]<=B[n]+1e-6 or B[n+1]<=A[n]+1e-6 for n in (0,2,4)):return 0
-    return round(sh(a).intersect(sh(b)).Volume(),6)
 # In the lid-off view the PCB and GPS sit against the left wall.
 # The existing PCB is translated only. The SMA recess is on the right.
 WALL_X=34.0
@@ -173,28 +178,6 @@ PCB_POSTS = {"H1": (-14.98 + BOARD_DX, 3.05), "H3": (-15.05 + BOARD_DX, 35.1),
 # and the 2.0 mm floor stays closed below.
 POST_BORE = 0.
 
-def check_posts(tray):
-    """Require the entire annulus at all heights, plus a clear blind bore."""
-    for ref, (x, y) in PCB_POSTS.items():
-        bore = pin(x, y, POST_BORE, 4.2, M2_BORE/2)
-        post = sh(pin(x, y, 0, 4., PCB_POST_D/2).cut(bore))
-        missing = post.cut(sh(tray)).Volume()
-        assert missing < 1e-5, (ref, 'missing post volume', missing)
-        assert clash(tray, bore) < 1e-5, (ref, 'obstructed insert')
-        floor = sh(pin(x, y, FACE, POST_BORE, M2_BORE/2))
-        assert floor.cut(sh(tray)).Volume() < 1e-5, (ref, 'open insert floor')
-
-def check_lid_bores(tray, inserts):
-    """Require the 1.3 M2 wall from each lid insert top to the bore floor, and a closed floor."""
-    r = M2_BORE/2
-    for s in inserts.Solids():
-        b = s.BoundingBox()
-        x, y = (b.xmin+b.xmax)/2, (b.ymin+b.ymax)/2
-        wall = pin(x, y, LID_BORE_FLOOR, b.zmax, r+1.3).cut(pin(x, y, LID_BORE_FLOOR-1, b.zmax+1, r))
-        assert sh(wall).cut(tray).Volume() < 1e-5, ((x, y), 'thin lid insert wall')
-        assert sh(pin(x, y, LID_BORE_FLOOR-1, LID_BORE_FLOOR, r)).cut(tray).Volume() < 1e-5, ((x, y), 'open lid insert floor')
-        assert clash(tray, pin(x, y, LID_BORE_FLOOR, b.zmax, r)) < 1e-5, ((x, y), 'obstructed lid insert')
-
 # Rear mounting grid. Z=0 is the inner floor, and FACE rests on the print bed.
 X = (-23., 32.)
 Y = (-1.5, 53.5)
@@ -301,24 +284,17 @@ def build(gap=GROOVE, *, seats=True):
     return {k:sh(v) for k,v in solids.items()}
 
 
-if __name__=="__main__":
-    d=build()
-    check_posts(d["TRAY"])
-    check_lid_bores(d["TRAY"], d["LID_INSERTS"])
-    for k,v in d.items():
-        print(k,bb(v),v.isValid(),len(v.Solids()),flush=True)
-        assert v.isValid() and v.Volume()>0
-        if k in ('TRAY','LID','SEAL'):
-            assert len(v.Solids())==1
-            cq.exporters.export(v,k+'.step')
-        if k.startswith('SMA') or k in ('TRAY','LID','SEAL','LID_SCREWS','LID_INSERTS','PCB_SCREWS','PCB_INSERTS','WHIP'):
-            v.exportStl(k+'.stl',tolerance=.015,angularTolerance=.10,relative=False)
-    a=cq.Assembly(name="R5E3_180_R7F")
-    for k,v in d.items():a.add(v,name=k)
-    a.export('Fit_reference.step')
-    errors=[]
-    for (k,x),(n,y) in itertools.combinations(d.items(),2):
-        v=clash(x,y)
-        if v>0.0001:errors.append((k,n,v))
-    print('pair interference mm^3',errors,flush=True)
-    assert not errors
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=OUT)
+    args = parser.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    d = build()
+    for name, (key, flip) in PRINT.items():
+        path = args.out / f"wireless-{name}.stl"
+        cad.write_stl(cad.Pose(d[key], flip).shape, path, **STL)
+        print(path, flush=True)
+
+
+if __name__ == "__main__":
+    main()
