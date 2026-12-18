@@ -113,31 +113,91 @@ LONGER=-37.0
 LID_JOINT = 22.85 + DEPTH
 LID_SEAT = 2.0          # Material between the mating face and the bolt bearing surface.
 LID_HEAD = 2.0
-LID_RECESS = .15
-LID_SCREW_LENGTH = 5.0  # M2, length below the head. PCB screws remain M2 x 4.
+LID_RECESS = .20         # Makes LID_TOP - LID_JOINT 4.20, a whole number of 0.2 mm layers.
+M2_LENGTH = 5.0  # Under-head length of all eleven M2 screws, lid and board.
+# M2 x 3 x 3.5 inserts (length x knurl). Bore = knurl - 0.4, as CNC Kitchen M2 x 3 (3.6 -> 3.2).
+M2_BORE = 3.1
+# Board posts keep the 1.3 minimum M2 wall around the bore.
+PCB_POST_D = M2_BORE + 2*1.3
+# Lid insert bores reach insert length + 1 below the insert top (LID_JOINT - .10), rounded
+# down to a 0.2 mm layer with FACE on the bed: 28.6 above the bed.
+LID_BORE_FLOOR = LID_JOINT - .10 - 4.15
+# The rim bosses keep full radius this far below the joint, so the cone under them still
+# leaves the 1.3 wall at LID_BORE_FLOOR.
+RIM_DROP = 2.0
 LID_TOP = LID_JOINT + LID_SEAT + LID_HEAD + LID_RECESS
 LID_INNER = 24.2 + DEPTH  # Keep the original inner face and GPS supports.
+# Face seal for a 1 mm silicone cord. The lid prints top face down in 0.2 mm layers, so the
+# mating face (4.20 above the bed) and the groove floor (3.60) both sit on layer boundaries.
+# Depth 0.60 gives 40 % nominal squeeze and 82 % groove fill; 0.70 cannot print in 0.2 mm layers.
+SEAL_WIDTH = 1.60
+SEAL_DEPTH = 0.60
+# Extra lid bolts on the M12 and SMA rims as (x, side), side +1 on the M12 rim.
+# Both sit on one line at x 13. The SMA one keeps its head 4.25 outside the GPS patch
+# width. The M12 one is 13.2 right of the M12 axis, so its boss stays 3.4 from the M12
+# thread while the board tilts in.
+RIM_BOLTS = ((13.0, 1), (13.0, -1))
+RIM_BOSS = 1.6 + .8 + SEAL_WIDTH + 1.1  # insert, land, groove, land
+def boss(x,y,r,drop):
+    """Full radius down to drop below the joint, then a 45 degree cone that prints without support."""
+    h=r-.3
+    cone=cq.Solid.makeCone(.3,r,h,cq.Vector(x,y,LID_JOINT-drop-h),cq.Vector(0,0,1))
+    return cq.Workplane('XY').add(cone).union(pin(x,y,LID_JOINT-drop,LID_JOINT,r))
+def detour(x,y,line,side,w=SEAL_WIDTH,z=-1.,h=36.,R=3.):
+    """Groove that leaves the centre line y=line on an R arc, passes the bolt at (x, y) on
+    the inner side at radius r and returns on a second R arc. Returns the groove and its half span."""
+    r=1.6+.8+w/2
+    cy=line+side*R
+    dx=math.sqrt((R+r)**2-(cy-y)**2)
+    tx,ty=dx*r/(R+r),y+(cy-y)*r/(R+r)
+    P=lambda a,b:cq.Vector(x+a,b,z)
+    def mid(s):
+        u,v=tx-dx,ty-cy+line-cy
+        n=math.hypot(u,v)
+        return P(s*(dx+u/n*R),cy+v/n*R)
+    path=cq.Wire.assembleEdges([
+        cq.Edge.makeThreePointArc(P(-dx,line),mid(-1),P(-tx,ty)),
+        cq.Edge.makeThreePointArc(P(-tx,ty),P(0,y+side*r),P(tx,ty)),
+        cq.Edge.makeThreePointArc(P(tx,ty),mid(1),P(dx,line))])
+    section=cq.Workplane(cq.Plane(origin=(x-dx,line,z+h/2),xDir=(0,1,0),normal=(1,0,0))).rect(w,h)
+    return section.sweep(cq.Workplane('XY').add(path)),dx
 RAMP_START=19.9
 def roof_z(x):return RAMP_START+WALL_X-x
 PCB_POSTS = {"H1": (-14.98 + BOARD_DX, 3.05), "H3": (-15.05 + BOARD_DX, 35.1),
              "H4": (25.50 + BOARD_DX, 16.90)}
+# Post bore bottom at the inner floor. An M2 x 5 through the board ends 0.6 above it,
+# and the 2.0 mm floor stays closed below.
+POST_BORE = 0.
 
 def check_posts(tray):
     """Require the entire annulus at all heights, plus a clear blind bore."""
     for ref, (x, y) in PCB_POSTS.items():
-        bore = pin(x, y, .50, 4.2, 1.60)
-        post = sh(pin(x, y, 0, 4., 2.8).cut(bore))
+        bore = pin(x, y, POST_BORE, 4.2, M2_BORE/2)
+        post = sh(pin(x, y, 0, 4., PCB_POST_D/2).cut(bore))
         missing = post.cut(sh(tray)).Volume()
         assert missing < 1e-5, (ref, 'missing post volume', missing)
         assert clash(tray, bore) < 1e-5, (ref, 'obstructed insert')
-        floor = sh(pin(x, y, -.5, .5, 1.6))
+        floor = sh(pin(x, y, FACE, POST_BORE, M2_BORE/2))
         assert floor.cut(sh(tray)).Volume() < 1e-5, (ref, 'open insert floor')
+
+def check_lid_bores(tray, inserts):
+    """Require the 1.3 M2 wall from each lid insert top to the bore floor, and a closed floor."""
+    r = M2_BORE/2
+    for s in inserts.Solids():
+        b = s.BoundingBox()
+        x, y = (b.xmin+b.xmax)/2, (b.ymin+b.ymax)/2
+        wall = pin(x, y, LID_BORE_FLOOR, b.zmax, r+1.3).cut(pin(x, y, LID_BORE_FLOOR-1, b.zmax+1, r))
+        assert sh(wall).cut(tray).Volume() < 1e-5, ((x, y), 'thin lid insert wall')
+        assert sh(pin(x, y, LID_BORE_FLOOR-1, LID_BORE_FLOOR, r)).cut(tray).Volume() < 1e-5, ((x, y), 'open lid insert floor')
+        assert clash(tray, pin(x, y, LID_BORE_FLOOR, b.zmax, r)) < 1e-5, ((x, y), 'obstructed lid insert')
 
 # Rear mounting grid. Z=0 is the inner floor, and FACE rests on the print bed.
 X = (-23., 32.)
 Y = (-1.5, 53.5)
 FACE = -2.
 SEAT_DEPTH, FLOOR, BOSS_RADIUS = 6., 1.5, 3.8
+# M3 x 5 x 5 (length x knurl) in a 4.4 mm bore, the same insert as the meter.
+M3_INSERT, SEAT_BORE = 5.0, 4.4
 
 
 def build(gap=GROOVE, *, seats=True):
@@ -155,21 +215,29 @@ def build(gap=GROOVE, *, seats=True):
     slope=plane()
     base=outer(back,top).intersect(slope).cut(opening(0,top+2))
     lid=outer(back,LID_TOP).cut(slope).cut(opening(-1,LID_INNER))
-    # A single planar face seal; 1.40 wide and 0.80 deep on the lid underside.
-    band=box(-21.3,30.3,-4.7,79.2+extra,-1,27+DEPTH,3.7).cut(box(-19.9,28.9,-3.3,77.8+extra,-2,28+DEPTH,2.3))
-    gasket=band.cut(slope).intersect(plane(.8*1.0))
+    # A single planar face seal on the lid underside, SEAL_WIDTH x SEAL_DEPTH. The groove keeps
+    # its outer edge, widens inwards and passes inside the two rim bolts on local lid bosses.
+    w=SEAL_WIDTH
+    band=box(-21.3,30.3,-4.7,79.2+extra,-1,27+DEPTH,3.7).cut(box(-21.3+w,30.3-w,-4.7+w,79.2+extra-w,-2,28+DEPTH,3.7-w))
+    rims=[(x,front+3.1 if side>0 else sky-3.1,side) for x,side in RIM_BOLTS]
+    for x,y,side in rims:
+        line=-4.7+w/2 if side>0 else 79.2+extra-w/2
+        jog,half=detour(x,y,line,side)
+        band=band.cut(box(x-half,x+half,line-w,line+w,-2,28+DEPTH)).union(jog)
+        lid=lid.union(pin(x,y,LID_JOINT,LID_TOP,RIM_BOSS).intersect(outer(back,LID_TOP)))
+    gasket=band.cut(slope).intersect(plane(SEAL_DEPTH))
     lid=lid.cut(gasket)
     if gap is not None: base,lid=cradle(base,lid,gap)
     screws=[];inserts=[]
-    for x in (left+3.1,right-3.3):
-        for y in (1.5,38.5+extra/2,75.5+extra):
-            level0=level(y)
-            flat=level0-.10
-            head=level0+LID_SEAT
-            lid=lid.cut(pin(x,y,-1,LID_TOP+1,1.15)).cut(pin(x,y,head,LID_TOP+1,2.2))
-            base=base.cut(pin(x,y,flat-3.25,24+DEPTH,1.60))
-            screws.append(screw(x,y,head,LID_SCREW_LENGTH,2,3.8,LID_HEAD,1.5))
-            inserts.append(pin(x,y,flat-3,flat,1.60).cut(pin(x,y,flat-3.1,flat+.1,1.01)))
+    corners=[(x,y) for x in (left+3.1,right-3.3) for y in (1.5,38.5+extra/2,75.5+extra)]
+    for x,y in corners+[(x,y) for x,y,side in rims]:
+        level0=level(y)
+        flat=level0-.10
+        head=level0+LID_SEAT
+        lid=lid.cut(pin(x,y,-1,LID_TOP+1,1.15)).cut(pin(x,y,head,LID_TOP+1,2.2))
+        base=base.cut(pin(x,y,LID_BORE_FLOOR,24+DEPTH,M2_BORE/2))
+        screws.append(screw(x,y,head,M2_LENGTH,2,3.8,LID_HEAD,1.5))
+        inserts.append(pin(x,y,flat-3,flat,M2_BORE/2).cut(pin(x,y,flat-3.1,flat+.1,1.01)))
     # 2 mm panel with constant cross section, flat seal land at least 0.8 on the front wall.
     # A single slope links the 2 mm panel to the 4.9 mm sealing rim.
     # Keep the last 4.50 mm below the seal flat and full thickness.
@@ -191,10 +259,14 @@ def build(gap=GROOVE, *, seats=True):
     pc_s=[];pc_i=[]
     for x,y in PCB_POSTS.values():
         board=board.cut(pin(x,y,3.9,5.7,1.10))
-        post=pin(x,y,-.15,4.0,2.8)
-        base=base.union(post).cut(pin(x,y,.50,4.2,1.6))
-        pc_s.append(screw(x,y,5.6,4,2,3.8,2,1.5))
-        pc_i.append(pin(x,y,1.0,4.0,1.60).cut(pin(x,y,.8,4.1,1.01)))
+        post=pin(x,y,-.15,4.0,PCB_POST_D/2)
+        base=base.union(post).cut(pin(x,y,POST_BORE,4.2,M2_BORE/2))
+        pc_s.append(screw(x,y,5.6,M2_LENGTH,2,3.8,2,1.5))
+        pc_i.append(pin(x,y,1.0,4.0,M2_BORE/2).cut(pin(x,y,.8,4.1,1.01)))
+    # Rim bolt bosses grow inwards under the seal land. Cut the insert bore again through them.
+    for x,y,side in rims:
+        base=base.union(boss(x,y,RIM_BOSS,RIM_DROP).intersect(outer(back,LID_JOINT)))
+        base=base.cut(pin(x,y,LID_BORE_FLOOR,24+DEPTH,M2_BORE/2))
     elems=list(gnss_components().values())
     patch=elems[0]
     for e in elems[1:]:patch=patch.union(e)
@@ -223,7 +295,7 @@ def build(gap=GROOVE, *, seats=True):
         for x,y in itertools.product(X,Y):
             if x == X[1]:
                 base = base.union(pin(x,y,-.1,FACE+SEAT_DEPTH+FLOOR,BOSS_RADIUS))
-            base = base.cut(pin(x,y,FACE-.1,FACE+SEAT_DEPTH,2.3))
+            base = base.cut(pin(x,y,FACE-.1,FACE+SEAT_DEPTH,SEAT_BORE/2))
         solids.update(TRAY=base)
     return {k:sh(v) for k,v in solids.items()}
 
@@ -231,6 +303,7 @@ def build(gap=GROOVE, *, seats=True):
 if __name__=="__main__":
     d=build()
     check_posts(d["TRAY"])
+    check_lid_bores(d["TRAY"], d["LID_INSERTS"])
     for k,v in d.items():
         print(k,bb(v),v.isValid(),len(v.Solids()),flush=True)
         assert v.isValid() and v.Volume()>0
