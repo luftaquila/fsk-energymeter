@@ -17,10 +17,10 @@ import fcl
 import numpy as np
 
 from housing import (BOARD_DX, FACE, LID_BORE_FLOOR, LID_JOINT, LID_ROWS, LID_SEAT, LID_SIDES, M2_BORE,
-                     M3_INSERT, PCB_POST_D, PCB_POSTS, POST_BORE, PRINT, RIM_BOLTS, RIM_BOSS, RIM_DROP,
+                     PCB_POST_D, PCB_POSTS, POST_BORE, PRINT, RIM_BOLTS, RIM_BOSS, RIM_DROP,
                      SEAT_BORE, SEAT_DEPTH,
-                     SMA_X, STL, BOSS_RADIUS, FLOOR, X, Y, box, build, cad, pack, pin, screw, sh, tube)
-from mounts import CY, MOUNTS, PIVOT, REAR, plate, ring
+                     SMA_X, STL, BOSS_RADIUS, FLOOR, X, Y, box, build, cad, pin, sh, tube)
+from mounts import CY, MOUNTS, PIVOT, REAR, hardware, plate
 
 BOARD = Path(__file__).resolve().parents[1] / "hardware" / "fsk-energymeter-wireless.kicad_pcb"
 # KiCad places the board outline (125.25..171.75, 85.75..124.25) at x -18..28.5, y 0..38.5.
@@ -76,18 +76,6 @@ def check_seats(tray):
         assert sh(pad.cut(bore)).cut(tray).Volume() < .00001, (x, y)
         assert not cad.clash(tray, sh(bore))
     assert sh(bed).cut(tray).Volume() < .00001
-
-
-def rear_hardware():
-    """M3 x 5 x 5 inserts in the rear seats and the M3 bolts through a mount plate."""
-    inserts, screws, washers, sleeves = [], [], [], []
-    for x, y in itertools.product(X, Y):
-        inserts.append(ring(x, y, FACE, FACE+M3_INSERT, SEAT_BORE, 3.02))
-        sleeves.append(ring(x, y, REAR+.05, FACE, 5, 3.3))
-        washers.append(ring(x, y, REAR-.5, REAR, 7, 3.2))
-        screws.append(screw(x, y, REAR-.5, 12, 3, 5.5, 3, 2.5, True))
-    return dict(M3_INSERTS=pack(inserts), M3_SCREWS=pack(screws), M3_WASHERS=pack(washers),
-                M3_SLEEVES=pack(sleeves))
 
 
 def check_models(d):
@@ -216,9 +204,9 @@ class Path_:
         return np.array(out)
 
 
-def check_insertion(d, parts, envelopes, hardware):
+def check_insertion(d, parts, envelopes, rear):
     """Board insertion along KEYS into the tray with all inserts fitted."""
-    fixed = np.concatenate([mesh(s) for s in (d['TRAY'], d['PCB_INSERTS'], d['LID_INSERTS'], hardware['M3_INSERTS'])])
+    fixed = np.concatenate([mesh(s) for s in (d['TRAY'], d['PCB_INSERTS'], d['LID_INSERTS'], rear['M3_INSERTS'])])
     board = [parts['PCB'], envelopes['J6_internal'], envelopes['J6_thread_envelope']]
     board += [v for k, v in parts.items() if k != 'PCB']
     complete = Path_(fixed, np.concatenate([mesh(s) for s in board]))
@@ -296,15 +284,15 @@ def main():
         raise RuntimeError("Validation needs Python assertions")
     digest = cad.sha256(BOARD)
     d = build()
-    hardware = rear_hardware()
+    rear = hardware()
     check_posts(d['TRAY'])
     check_lid_bores(d['TRAY'], d['LID_INSERTS'])
     check_seats(d['TRAY'])
-    check_models(dict(d, **hardware))
-    check_mounts(dict(d, **hardware))
+    check_models(dict(d, **rear))
+    check_mounts(dict(d, **rear))
     parts, envelopes = board_parts(d)
     check_board(d, parts, envelopes)
-    check_insertion(d, parts, envelopes, hardware)
+    check_insertion(d, parts, envelopes, rear)
     check_lid_closing(d)
     check_print(d)
     assert digest == cad.sha256(BOARD), "Board changed during the check"
