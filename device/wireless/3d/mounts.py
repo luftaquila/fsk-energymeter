@@ -1,13 +1,13 @@
 """R7-F. Run in an empty directory with CadQuery 2.8. Dimensions in mm.
 Only the enclosure and interchangeable adapters are fabrication outputs.
-The nominal insert OD is not a heat-set pilot drill specification.
+The M3 seats and clamp holes are 4.4 mm bores for M3 x 5 x 5 inserts, the meter's insert.
 """
 from itertools import combinations, product
 from pathlib import Path
 import cadquery as cq
 import numpy as np
-from housing import (HOOP_X, GROOVE, X, Y, FACE, SEAT_DEPTH, FLOOR, BOSS_RADIUS,
-                     build, check_posts, box, pin, tube, sh, pack, screw, clash, bb)
+from housing import (HOOP_X, GROOVE, X, Y, FACE, SEAT_DEPTH, FLOOR, BOSS_RADIUS, M3_INSERT, SEAT_BORE,
+                     build, check_posts, check_lid_bores, box, pin, tube, sh, pack, screw, clash, bb)
 
 CY = 26.
 REAR = FACE - 6.
@@ -29,7 +29,7 @@ def check_tray(tray):
     assert abs(bb(tray)[4] - FACE) < .005
     bed = box(-27, 36, -5.5, 57.5, FACE, 0, 3.4)
     for x,y in product(X,Y):
-        bore = pin(x,y,FACE-.1,FACE+SEAT_DEPTH,2.3)
+        bore = pin(x,y,FACE-.1,FACE+SEAT_DEPTH,SEAT_BORE/2)
         bed = bed.cut(bore)
         pad = pin(x,y,FACE,FACE+SEAT_DEPTH+FLOOR,BOSS_RADIUS)
         assert sh(pad.cut(bore)).cut(tray).Volume() < .00001, (x,y)
@@ -42,7 +42,7 @@ def interface(gap=GROOVE):
     plate = box(-27, 36, -5.5, 57.5, REAR, FACE, 3.4)
     inserts, screws, washers, sleeves = [], [], [], []
     for x,y in product(X,Y):
-        inserts.append(ring(x, y, FACE, FACE+5.7, 4.6, 3.02))
+        inserts.append(ring(x, y, FACE, FACE+M3_INSERT, SEAT_BORE, 3.02))
         plate = plate.cut(pin(x, y, REAR-.1, FACE+.1, 2.55))
         sleeves.append(ring(x, y, REAR+.05, FACE, 5, 3.3))
         washers.append(ring(x, y, REAR-.5, REAR, 7, 3.2))
@@ -50,6 +50,7 @@ def interface(gap=GROOVE):
     base.update(M3_INSERTS=pack(inserts), M3_SCREWS=pack(screws),
                 M3_WASHERS=pack(washers), M3_SLEEVES=pack(sleeves))
     check_tray(base['TRAY'])
+    check_lid_bores(base['TRAY'], base['LID_INSERTS'])
     return base, plate
 
 
@@ -59,7 +60,7 @@ def saddle(part, axis):
         arch = box(HOOP_X-22.5, HOOP_X+22.5, y-6, y+6, axis+.8, axis+16.4, 2.55)
         arch = arch.cut(tube(HOOP_X, axis, y-7, y+7, 13.5))
         for x in (HOOP_X-18.25, HOOP_X+18.25):
-            arch = arch.cut(pin(x, y, axis+.5, axis+8, 2))
+            arch = arch.cut(pin(x, y, axis+.5, axis+8, SEAT_BORE/2))
         part = part.union(arch)
     return part
 
