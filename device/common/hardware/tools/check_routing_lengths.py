@@ -65,7 +65,7 @@ MAIN = (
     ("USB FS", 1.27, ("/USB_FS_DP", "U4.14", "J5.6"), (("/USB_FS_DM", "U4.13", "J5.1"),)),
 )
 WIRELESS = (
-    ("CAN bus", 1.00, ("/CAN_H", "U3.7", "J6.1"), (("/CAN_L", "U3.6", "J6.2"),)),
+    ("CAN bus", 1.00, ("/CAN_H", "U3.7", "J6.4"), (("/CAN_L", "U3.6", "J6.5"),)),
     ("USB FS", 1.27, ("/USB_FS_DP", "U2.33", "J4.6"), (("/USB_FS_DM", "U2.32", "J4.1"),)),
 )
 GROUPS = {"fsk-energymeter-main": MAIN, "fsk-energymeter-wireless": WIRELESS}
