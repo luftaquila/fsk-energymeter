@@ -5021,7 +5021,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "fsk-energymeter-main:H24VNT2B"
+		(symbol "fsk-energymeter-common:H24VNT2B"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -6137,7 +6137,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "fsk-energymeter-main:TCAN3413DR"
+		(symbol "fsk-energymeter-common:TCAN3413DR"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -25821,7 +25821,7 @@
 		)
 	)
 	(symbol
-		(lib_id "fsk-energymeter-main:TCAN3413DR")
+		(lib_id "fsk-energymeter-common:TCAN3413DR")
 		(at 270.51 177.8 0)
 		(unit 1)
 		(body_style 1)
@@ -26321,7 +26321,7 @@
 		)
 	)
 	(symbol
-		(lib_id "fsk-energymeter-main:H24VNT2B")
+		(lib_id "fsk-energymeter-common:H24VNT2B")
 		(at 294.64 177.8 90)
 		(mirror x)
 		(unit 1)
