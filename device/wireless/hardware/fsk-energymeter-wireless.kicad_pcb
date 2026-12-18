@@ -17600,12 +17600,12 @@
 			)
 		)
 	)
-	(footprint "fsk-energymeter-wireless:SMF30CA_SOD-123FL"
+	(footprint "fsk-energymeter-wireless:SMF30A_SOD-123FL"
 		(layer "F.Cu")
 		(uuid "f0373994-a81c-5c53-90b6-9223180de7ec")
 		(at 144.8 112.68 180)
-		(descr "Hongjiacheng SMF30CA, 30 V bidirectional TVS, SOD-123FL. STEP is a package envelope.")
-		(tags "SMF30CA SOD-123FL C19077519")
+		(descr "Hongjiacheng SMF30A, 30 V unidirectional TVS, SOD-123FL. Pin 1 cathode. STEP is a package envelope.")
+		(tags "SMF30A SOD-123FL C19077518")
 		(property "Reference" "D5"
 			(at 0 -1.35 180)
 			(layer "F.SilkS")
@@ -17618,7 +17618,7 @@
 				)
 			)
 		)
-		(property "Value" "SMF30CA"
+		(property "Value" "SMF30A"
 			(at 0 1.35 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -17630,7 +17630,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2312280940_hongjiacheng-SMF30CA_C19077519.pdf"
+		(property "Datasheet" "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2312041000_hongjiacheng-SMF30A_C19077518.pdf"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -17656,7 +17656,7 @@
 				)
 			)
 		)
-		(property "MPN" "SMF30CA"
+		(property "MPN" "SMF30A"
 			(at 0 1.35 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -17668,7 +17668,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C19077519"
+		(property "LCSC" "C19077518"
 			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -17698,24 +17698,54 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -1.4 1.1)
-			(end 1.4 1.1)
+			(start -2.56 -1.1)
+			(end -2.56 1.1)
 			(stroke
-				(width 0.12)
-				(type default)
+				(width 0.2)
+				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "c2bbe897-29b7-59e5-a60f-d95a31e50c16")
+			(uuid "e6944003-670c-4ead-a5e4-4bd8623910cb")
 		)
 		(fp_line
-			(start -1.4 -1.1)
-			(end 1.4 -1.1)
+			(start -2.56 -1.1)
+			(end 1.42 -1.1)
 			(stroke
 				(width 0.12)
-				(type default)
+				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "f99894a2-614f-51bc-9b40-e0dccc743a79")
+			(uuid "38f6314c-6104-49b9-a847-61de222d392f")
+		)
+		(fp_line
+			(start -2.56 1.1)
+			(end 1.42 1.1)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "05042eab-6953-4156-b348-1f5d44f8a830")
+		)
+		(fp_line
+			(start -0.98 -0.875)
+			(end -0.98 0.875)
+			(stroke
+				(width 0.14)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "4f517d5a-9931-41d1-94d2-502e7909d91e")
+		)
+		(fp_line
+			(start -0.78 -0.875)
+			(end -0.78 0.875)
+			(stroke
+				(width 0.14)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "fd2a5af0-f394-481a-ad48-c1022407cd02")
 		)
 		(fp_line
 			(start 2.6 1.25)
