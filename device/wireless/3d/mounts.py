@@ -12,7 +12,7 @@ from itertools import product
 from pathlib import Path
 
 import cadquery as cq
-from housing import HOOP_X, X, Y, FACE, SEAT_BORE, OUT, STL, box, pin, tube, cad
+from housing import HOOP_X, X, Y, FACE, M3_INSERT, SEAT_BORE, OUT, STL, box, cad, pack, pin, screw, tube
 
 CY = 26.
 REAR = FACE - 6.
@@ -26,6 +26,18 @@ SEAT_A = -23.5
 
 def ring(x, y, a, b, outer, inner):
     return pin(x, y, a, b, outer / 2).cut(pin(x, y, a-.1, b+.1, inner / 2))
+
+
+def hardware():
+    """M3 x 5 x 5 inserts in the rear seats and the M3 bolts through a mount plate. Not printed."""
+    inserts, screws, washers, sleeves = [], [], [], []
+    for x, y in product(X, Y):
+        inserts.append(ring(x, y, FACE, FACE+M3_INSERT, SEAT_BORE, 3.02))
+        sleeves.append(ring(x, y, REAR+.05, FACE, 5, 3.3))
+        washers.append(ring(x, y, REAR-.5, REAR, 7, 3.2))
+        screws.append(screw(x, y, REAR-.5, 12, 3, 5.5, 3, 2.5, True))
+    return dict(M3_INSERTS=pack(inserts), M3_SCREWS=pack(screws), M3_WASHERS=pack(washers),
+                M3_SLEEVES=pack(sleeves))
 
 
 def plate():
