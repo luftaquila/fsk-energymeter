@@ -200,6 +200,32 @@ GUIDE_FRONT, GUIDE_REAR = min(y for _, y in GUIDES) - 2.4, max(y for _, y in GUI
 SHUNT_BASE = 6.99500992
 # Keep 0.02 mm between the cable body gauge and the metal shell.
 PLUG = (USB_FACE + 0.02, USB_FACE + 31.02, USB_Y - 7.5, USB_Y + 7.5, USB_Z - 4, USB_Z + 4)
+# Rabbeted seams. Along the straight runs the cover and the panel each drop a
+# lip down the inside of the tray wall into a step cut there. The outer rim of
+# the tray and the lip are 1.40 mm or wider. The bearing planes stay where they
+# were. 0.20 mm clears the rim, the step floor, the inner face and both lip ends.
+LAP_W, LAP_H, LAP_GAP, LAP_CHAMFER = 1.40, 1.50, 0.20, 0.30
+# Outer face, inward sign, thickness and run axis of each wall. The left and
+# USB-side thicknesses are those of the cavity cut in tray().
+LAP_WALLS = {
+    "front": (FRONT, 1, SIDE_WALL, "x"),
+    "rear": (REAR, -1, SIDE_WALL, "x"),
+    "left": (LEFT, 1, 3.2, "y"),
+    "right": (RIGHT, -1, RIGHT - 185.0, "y"),
+}
+# Runs stop 4 mm before bolt axes, 2 mm before height steps, the J1 opening and
+# the shared post, and 1 mm before the USB pocket. None at J2 or the J1-J2 web.
+LAP_SPANS = [  # name, wall, start and end along the wall, bearing plane, upper part
+    ("left_1", "left", FIXED[0][1] + 4, FIXED[1][1] - 4, DECK, "panel"),
+    ("left_2", "left", FIXED[1][1] + 4, FIXED[2][1] - 4, DECK, "panel"),
+    ("front_panel", "front", LEFT_COLUMN + 4, PANEL_END - 2, DECK, "panel"),
+    ("rear_panel", "rear", LEFT_COLUMN + 4, PAD_X0 - 2, DECK, "panel"),
+    ("rear_lid", "rear", PAD_X1 + 2, SERVICE[0][0] - 4, SIDE_TOP, "cover"),
+    ("right_high_1", "right", SIDE_STEP_Y + 2, USB_Y - USB_POCKET_W / 2 - 1, SIDE_TOP, "cover"),
+    ("right_high_2", "right", USB_Y + USB_POCKET_W / 2 + 1, SERVICE[0][1] - 4, SIDE_TOP, "cover"),
+    ("front_lid", "front", J1_RIGHT + 2, OUTER[0] - 4, OUTER_SEAT, "cover"),
+    ("right_low", "right", OUTER[1] + 4, SIDE_STEP_Y - 2, OUTER_SEAT, "cover"),
+]
 
 
 def block(x0, x1, y0, y1, z0, z1, r=0):
@@ -322,6 +348,42 @@ def mount_slot(x, y, z0, z1):
                 block(x - t, x + t, y - half, y + half, z0, z1))
 
 
+def lap_box(wall, a0, a1, u0, u1, z0, z1):
+    """Box from depth u0 to u1 behind the outer face of a wall, over [a0, a1] along it."""
+    outer, sign, _, run = LAP_WALLS[wall]
+    c0, c1 = sorted((outer + sign * u0, outer + sign * u1))
+    return block(a0, a1, c0, c1, z0, z1) if run == "x" else block(c0, c1, a0, a1, z0, z1)
+
+
+def lap_lip(wall, a0, a1, plane):
+    """Lip below an upper part, flush with the inner face. Its tip is chamfered on the rim side."""
+    outer, sign, thick, run = LAP_WALLS[wall]
+    u0, c = thick - LAP_W, LAP_CHAMFER
+    profile = [(u0, plane), (thick, plane), (thick, plane - LAP_H),
+               (u0 + c, plane - LAP_H), (u0, plane - LAP_H + c)]
+    if run == "x":
+        points = [(-(outer + sign * u), z) for u, z in profile]
+        lip = cq.Workplane("YZ", origin=(a0, 0, 0)).polyline(points).close().extrude(a1 - a0).val()
+    else:
+        # The XZ workplane extrudes towards model -Y, which is drawing +Y.
+        points = [(outer + sign * u, z) for u, z in profile]
+        lip = cq.Workplane("XZ", origin=(0, -a0, 0)).polyline(points).close().extrude(a1 - a0).val()
+    assert abs(lip.Volume() - (a1 - a0) * (LAP_W * LAP_H - c * c / 2)) < 1e-6
+    assert lip.cut(lap_box(wall, a0, a1, u0, thick, plane - LAP_H, plane)).Volume() < 1e-9
+    return lip
+
+
+def lap_steps():
+    return [lap_box(wall, a0, a1, LAP_WALLS[wall][2] - LAP_W - LAP_GAP, LAP_WALLS[wall][2] + LAP_GAP,
+                    plane - LAP_H - LAP_GAP, plane + 0.01)
+            for _, wall, a0, a1, plane, _ in LAP_SPANS]
+
+
+def lap_lips(part):
+    return [lap_lip(wall, a0 + LAP_GAP, a1 - LAP_GAP, plane)
+            for _, wall, a0, a1, plane, upper in LAP_SPANS if upper == part]
+
+
 def tray():
     # One continuous low edge from the front joint to the back of the card.
     body = subtract(
@@ -364,6 +426,7 @@ def tray():
         *pattern(FIXED, DECK - 7.2, DECK + 1, M3_POCKET),
         *pattern(SERVICE, OUTER_FLOOR, SIDE_TOP + 1, M3_POCKET),
         *(mount_slot(x, y, BOTTOM - 1, MOUNT_SEAT + 1) for x, y in EARS),
+        *lap_steps(),
     )
 
 
@@ -394,7 +457,7 @@ def panel():
             block(x - 12.85, x + 12.85, y - 2.1, y + 2.1, DECK - 1, SEAT + 1),
         ]
     # Keep a continuous floor beneath all the inserts above the shunt.
-    return subtract(
+    a = subtract(
         a,
         *cuts,
         *pattern(FLANGE, SEAT - 6, SEAT + 1, M4_POCKET),
@@ -402,6 +465,7 @@ def panel():
         *(counterbore(*xy) for xy in FIXED[:3]),
         pin(*TAB, TAB_BOTTOM, LEDGE + 1, M3_POCKET),
     )
+    return join(a, *lap_lips("panel"))
 
 
 def j1_brace():
@@ -478,7 +542,7 @@ def cover():
     ribs = divider(80.8, DIVIDER_Z, LIP)
     return subtract(
         join(roof, front, side, *ribs, corner_support(upper=True),
-             web, jamb, guide, *j1_brace()),
+             web, jamb, guide, *j1_brace(), *lap_lips("cover")),
         *pattern(LID_SCREWS, LEDGE - 1, 24, M3_CLEARANCE),
         pin(*OUTER, 0, PRESS_Z, NOSE_POCKET),
         pin(*OUTER, OUTER_SEAT - 0.4, 24, M3_CLEARANCE),
@@ -717,7 +781,8 @@ def check_fit(parts, hardware, pcba):
     # Measure the three lateral gaps on the assembled solids.
     pad_slice = block(149, 156, 167, 168, DECK + 0.5, LEDGE - 0.5)
     tab_slice = block(130, 133, TAB[1] - 1, TAB[1] + 1, LEDGE + 0.5, SEAT)
-    step_slice = block(186, 187, 126, 133, OUTER_SEAT + 0.25, SIDE_TOP - 0.25)
+    # The USB step slice ends where the next lap starts.
+    step_slice = block(186, 187, 126, SIDE_STEP_Y + 2, OUTER_SEAT + 0.25, SIDE_TOP - 0.25)
     seams = report["joint_gaps_mm"] = {
         "centre_tab": round(parts["panel"].intersect(tab_slice).distance(
             parts["cover"].intersect(tab_slice)), 4),
@@ -821,7 +886,8 @@ def check_fit(parts, hardware, pcba):
         clearance = gauge.distance(parts["tray"])
         assert clearance >= 0.50 - 1e-6
         side["withdrawal_clearance"][ref] = round(clearance, 4)
-    # The low side wall is continuous to the corner, except for the PCB relief.
+    # The low side wall is continuous to the corner, except for the PCB relief
+    # and the lap step.
     for part, y1, z0, z1, bore_d in (
         ("tray", SIDE_STEP_Y, OUTER_SEAT - 0.4, OUTER_SEAT, M3_POCKET),
         ("cover", SIDE_STEP_Y - JOINT_GAP, OUTER_SEAT, SIDE_TOP, M3_CLEARANCE),
@@ -829,7 +895,7 @@ def check_fit(parts, hardware, pcba):
         land = block(185, USB_OUTER_X, 79.65, y1, z0, z1)
         bore = join(pin(*OUTER, z0 - 1, z1 + 1, bore_d),
                     pin(*OUTER, 0, PRESS_Z, NOSE_POCKET))
-        assert abs(land.cut(bore).cut(parts[part]).Volume()) < 1e-6
+        assert abs(land.cut(bore).cut(*lap_steps()).cut(parts[part]).Volume()) < 1e-6
     # Confirm planar contact on the actual solids, including the rear bolt boss.
     # Ignore the offset LED skirt and preserve the intentional PCB gap.
     def lands(part, z, sign):
@@ -848,13 +914,48 @@ def check_fit(parts, hardware, pcba):
     }
     assert len(lands("cover", OUTER_SEAT, -1)) == 2  # J1/J2 web and front/side wall
     assert min(side["contact_area_mm2"].values()) > 120
-    for x, y, z in [(176, 77, OUTER_SEAT), (186.5, 87, OUTER_SEAT),
-                    (186.5, 110, OUTER_SEAT), (186.5, 155, SIDE_TOP),
-                    (173, 168, SIDE_TOP), (185.95, 164.85, SIDE_TOP)]:
+    # Inside the laps both parts meet on the outer rim.
+    for x, y, z in [(176, FRONT + 0.7, OUTER_SEAT), (RIGHT - 0.7, 87, OUTER_SEAT),
+                    (RIGHT - 0.7, 110, OUTER_SEAT), (RIGHT - 0.7, 155, SIDE_TOP),
+                    (173, REAR - 0.7, SIDE_TOP), (185.95, 164.85, SIDE_TOP)]:
         for part, sign in [("cover", 1), ("tray", -1)]:
             end = z + sign * 0.4
             gauge = pin(x, y, min(z, end), max(z, end), 1.0)
             assert gauge.cut(parts[part]).Volume() < 1e-7, (part, x, y)
+    lap = report["lap_joint_mm"] = {
+        "lip_width": LAP_W, "lip_height": LAP_H, "gap": LAP_GAP, "tip_chamfer": LAP_CHAMFER,
+        "deck_contact_area_mm2": round(sum(a.intersect(b).Area() for a in lands("tray", DECK, 1)
+                                           for b in lands("panel", DECK, -1)), 4),
+        "spans": {},
+    }
+    for name, wall, a0, a1, plane, upper in LAP_SPANS:
+        thick = LAP_WALLS[wall][2]
+        mid = (a0 + a1) / 2
+        # Widths from thin slices at mid-span, above the tip chamfer.
+        rim = parts["tray"].intersect(lap_box(wall, mid - 0.05, mid + 0.05, -0.1, thick + LAP_GAP,
+                                              plane - 0.15, plane - 0.05)).Volume() / 0.01
+        lip = parts[upper].intersect(lap_box(wall, mid - 0.05, mid + 0.05, -0.1, thick + LAP_GAP,
+                                             plane - 0.25, plane - 0.15)).Volume() / 0.01
+        assert abs(rim - (thick - LAP_W - LAP_GAP)) < 1e-4 and rim >= LAP_W - 1e-6, (name, rim)
+        assert abs(lip - LAP_W) < 1e-4, (name, lip)
+        # Lip to rim, step floor and inner face.
+        slab = lap_box(wall, mid - 1, mid + 1, -0.1, thick + LAP_GAP + 0.1, plane - 2.5, plane - 0.001)
+        gap = parts[upper].intersect(slab).distance(parts["tray"].intersect(slab))
+        assert abs(gap - LAP_GAP) < 1e-5, (name, gap)
+        lap["spans"][name] = {
+            "upper": upper, "plane_z": round(plane, 4), "step_from": round(a0, 4), "step_to": round(a1, 4),
+            "lip_length": round(a1 - a0 - 2 * LAP_GAP, 4), "wall": thick, "rim": round(rim, 4),
+        }
+    lap["lip_length_total"] = round(sum(s["lip_length"] for s in lap["spans"].values()), 4)
+    # Without bolts each upper part stops on the laps 0.20 mm out in every direction.
+    lap["free_play"] = {}
+    for upper, other in (("cover", "panel"), ("panel", "cover")):
+        fixed = parts["tray"].fuse(parts[other])
+        for label, dx, dy in (("+X", 1, 0), ("-X", -1, 0), ("+Y", 0, 1), ("-Y", 0, -1)):
+            common = [parts[upper].translate((dx * d, -dy * d, 0)).intersect(fixed).Volume()
+                      for d in (LAP_GAP - 0.01, LAP_GAP + 0.01)]
+            assert common[0] < 1e-6 < common[1], (upper, label, common)
+            lap["free_play"][upper + label] = LAP_GAP
     probe("J5_top", block(144.51, 149.99, 141.52, 149.66, 1.61, 50), opened)
     for i, (x, y) in enumerate(PCB):
         probe(f"H{i + 1}_tool", pin(x, y, 1.61, 50, 5.75), opened + ("M25_pcb",))
@@ -1210,9 +1311,10 @@ def save_parts(output, parts, hardware, pcba, *, plate=False):
         s.exportStep(str(file))
         back = cq.importers.importStep(str(file)).val()
         assert back.isValid() and len(back.Solids()) == 1 and abs(back.Volume() - s.Volume()) < 0.001
-        # All STLs are exported in their support-free bed orientations.
+        # The tray prints on its base. The cover and the panel print top face
+        # down, so their lap lips stand up.
         flat = s
-        if name == "cover":
+        if name in ("cover", "panel"):
             flat = s.rotate((0, 0, 0), (1, 0, 0), 180)
         flat = flat.translate(tuple(-v for v in bounds(flat)[:3]))
         path = output / (name + ".stl")
@@ -1227,13 +1329,24 @@ def save_parts(output, parts, hardware, pcba, *, plate=False):
         slope = math.degrees(math.asin(max(0.0, -mesh.face_normals[elevated, 2].min())))
         # Counterbores face the bed on the lid. The four flat seats are
         # short bridges, measured separately from ordinary overhangs.
+        down = elevated & (mesh.face_normals[:, 2] <= -math.sqrt(0.5))
+        levels = {}
         if slope >= 45:
-            assert name == "cover", (name, slope)
-            faces = mesh.triangles[elevated & (mesh.face_normals[:, 2] <= -math.sqrt(0.5))]
-            for triangle in faces:
+            assert name in ("cover", "panel"), (name, slope)
+        if name == "cover":
+            for triangle in mesh.triangles[down]:
                 assert any(all(abs(z - BORE_DEPTH) < 1e-4 and
                                math.hypot(x + 131.5 - cx, y + FRONT - cy) <= BORE_DIA / 2 + 1e-4
                                for x, y, z in triangle) for cx, cy in LID_SCREWS), triangle
+        elif name == "panel":
+            # Upside down, the panel faces the bed only at flat steps: the lid
+            # ledges and tab seat, the M4 and tab insert floors and the counterbores.
+            heights = (BORE_DEPTH, SEAT - LEDGE, 6.0, SEAT - TAB_BOTTOM)
+            for triangle in mesh.triangles[down]:
+                assert any(all(abs(z - h) < 1e-4 for _, _, z in triangle) for h in heights), triangle
+            centres = mesh.triangles_center[:, 2]
+            levels = {f"{h:.2f}": round(mesh.area_faces[down & (abs(centres - h) < 1e-4)].sum(), 2)
+                      for h in heights}
 
         data[name] = {
             "max_overhang_from_vertical_deg": round(slope, 3),
@@ -1244,6 +1357,8 @@ def save_parts(output, parts, hardware, pcba, *, plate=False):
             "stl_closed": True,
             "triangles": len(mesh.faces),
         }
+        if levels:
+            data[name]["bed_facing_mm2_by_height"] = levels
         model.add(s, name=name, color=color(name))
     model.export(str(output / "housing.step"))
     shells = cq.importers.importStep(str(output / "housing.step")).val()
