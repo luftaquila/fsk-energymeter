@@ -9,6 +9,321 @@
 		(date "2026-12-18")
 	)
 	(lib_symbols
+		(symbol "fsk-energymeter-wireless:AO3401A"
+			(pin_names
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "Q"
+				(at 5.08 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "AO3401A"
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+				(at 5.08 -1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+					(justify left)
+				)
+			)
+			(property "Datasheet" "https://www.aosmd.com/res/datasheets/AO3401A.pdf"
+				(at 5.08 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Description" "-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "P-Channel MOSFET"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "SOT?23*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "AO3401A_0_1"
+				(polyline
+					(pts
+						(xy 0.254 1.905) (xy 0.254 -1.905)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.254 0) (xy -2.54 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 2.286) (xy 0.762 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 1.778) (xy 3.302 1.778) (xy 3.302 -1.778) (xy 0.762 -1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 0.508) (xy 0.762 -0.508)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 -1.27) (xy 0.762 -2.286)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 1.651 0)
+					(radius 2.794)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.286 0) (xy 1.27 0.381) (xy 1.27 -0.381) (xy 2.286 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 2.54) (xy 2.54 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.54 1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
+					(center 2.54 -1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.794 -0.508) (xy 2.921 -0.381) (xy 3.683 -0.381) (xy 3.81 -0.254)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.302 -0.381) (xy 2.921 0.254) (xy 3.683 0.254) (xy 3.302 -0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "AO3401A_1_1"
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "G"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "S"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "D"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+			(property "MPN" "AO3401A" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+		)
 		(symbol "fsk-energymeter-wireless:3V3_GNSS"
 			(power global)
 			(pin_numbers
@@ -6214,7 +6529,7 @@
 	)
 	(wire
 		(pts
-			(xy 361.95 224.79) (xy 373.38 224.79)
+			(xy 377.19 222.25) (xy 388.62 222.25)
 		)
 		(stroke
 			(width 0)
@@ -7012,16 +7327,6 @@
 		)
 		(uuid "6d7400c1-c6f5-5758-8858-14941694226d")
 	)
-	(wire
-		(pts
-			(xy 361.95 222.25) (xy 373.38 222.25)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6e5fcc2a-faff-56d4-89ed-944f410909d5")
-	)
 	(polyline
 		(pts
 			(xy 17.78 55.88) (xy 402.59 55.88)
@@ -7264,7 +7569,7 @@
 	)
 	(wire
 		(pts
-			(xy 361.95 217.17) (xy 373.38 217.17)
+			(xy 377.19 214.63) (xy 388.62 214.63)
 		)
 		(stroke
 			(width 0)
@@ -7964,7 +8269,7 @@
 	)
 	(wire
 		(pts
-			(xy 361.95 212.09) (xy 373.38 212.09)
+			(xy 377.19 209.55) (xy 388.62 209.55)
 		)
 		(stroke
 			(width 0)
@@ -8114,7 +8419,7 @@
 	)
 	(wire
 		(pts
-			(xy 361.95 214.63) (xy 373.38 214.63)
+			(xy 377.19 212.09) (xy 388.62 212.09)
 		)
 		(stroke
 			(width 0)
@@ -8262,18 +8567,8 @@
 		)
 		(uuid "2a051b76-e5f4-5cb3-9e16-1484cd8a795c")
 	)
-	(label "BOOT0"
-		(at 361.95 222.25 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "2b9e025b-18c5-5910-b55b-dfd58b8bf8fe")
-	)
 	(label "SYS_NRST"
-		(at 361.95 214.63 0)
+		(at 377.19 212.09 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8513,7 +8808,7 @@
 		(uuid "bed3027f-9024-5436-89de-e5570a81c637")
 	)
 	(label "USB_FS_DP"
-		(at 361.95 224.79 0)
+		(at 377.19 222.25 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8533,7 +8828,7 @@
 		(uuid "c43fe1fd-2777-5d07-8c1a-3089ec13bddd")
 	)
 	(label "USB_FS_DM"
-		(at 361.95 212.09 0)
+		(at 377.19 209.55 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -11444,7 +11739,7 @@
 	)
 	(symbol
 		(lib_id "fsk-energymeter-wireless:VBUS_FS")
-		(at 361.95 217.17 90)
+		(at 377.19 214.63 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -11454,7 +11749,7 @@
 		(dnp no)
 		(uuid "49cf3b12-c8ce-5947-a41a-1fef5184b51e")
 		(property "Reference" "#PWR0042"
-			(at 361.95 217.17 0)
+			(at 377.19 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11465,7 +11760,7 @@
 			)
 		)
 		(property "Value" "VBUS_FS"
-			(at 358.14 217.17 90)
+			(at 373.38 214.63 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11476,7 +11771,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 361.95 217.17 0)
+			(at 377.19 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11487,7 +11782,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 361.95 217.17 0)
+			(at 377.19 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11498,7 +11793,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 361.95 217.17 0)
+			(at 377.19 214.63 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11894,7 +12189,7 @@
 	)
 	(symbol
 		(lib_id "fsk-energymeter-wireless:GND")
-		(at 373.38 219.71 270)
+		(at 388.62 217.17 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -11904,7 +12199,7 @@
 		(dnp no)
 		(uuid "5252ba95-b9e2-5cd1-9726-d34c4f244347")
 		(property "Reference" "#PWR0043"
-			(at 373.38 219.71 0)
+			(at 388.62 217.17 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11915,7 +12210,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 373.38 224.155 0)
+			(at 388.62 221.615 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11926,7 +12221,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 373.38 219.71 0)
+			(at 388.62 217.17 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11937,7 +12232,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 373.38 219.71 0)
+			(at 388.62 217.17 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11948,7 +12243,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 373.38 219.71 0)
+			(at 388.62 217.17 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13390,7 +13685,7 @@
 	)
 	(symbol
 		(lib_id "fsk-energymeter-wireless:Port_J4")
-		(at 378.46 212.09 0)
+		(at 393.7 209.55 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13400,7 +13695,7 @@
 		(dnp no)
 		(uuid "6e59ae93-58f1-4d48-96bb-8d1d19733fb2")
 		(property "Reference" "J4"
-			(at 378.46 204.47 0)
+			(at 393.7 201.93 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13410,7 +13705,7 @@
 			)
 		)
 		(property "Value" "USB_FS"
-			(at 378.46 207.01 0)
+			(at 393.7 204.47 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13420,7 +13715,7 @@
 			)
 		)
 		(property "Footprint" "fsk-energymeter-common:USB_FS_Service_THT_2x03_P2.54mm"
-			(at 378.46 212.09 0)
+			(at 393.7 209.55 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13431,7 +13726,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 378.46 212.09 0)
+			(at 393.7 209.55 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13442,7 +13737,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 378.46 212.09 0)
+			(at 393.7 209.55 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19111,6 +19406,386 @@
 				)
 			)
 		)
+	)
+	(symbol
+		(lib_id "fsk-energymeter-wireless:AO3401A")
+		(at 346.71 219.71 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8c4588e7-dfa4-41ec-a1b5-29aacc1fda36")
+		(property "Reference" "Q2"
+			(at 349.25 222.25 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "AO3401A"
+			(at 349.25 224.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 346.71 219.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.aosmd.com/res/datasheets/AO3401A.pdf"
+			(at 346.71 219.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 346.71 219.71 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "AO3401A"
+			(at 346.71 219.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C15127"
+			(at 346.71 219.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Alpha & Omega Semicon"
+			(at 346.71 219.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a19dfbc7-0b7f-4c9a-90bd-343696982423")
+		)
+		(pin "2"
+			(uuid "ea343182-d778-40ee-a1c8-b97ec6dd53f7")
+		)
+		(pin "3"
+			(uuid "81f7273c-9f42-4441-8eca-29c2ab970463")
+		)
+		(instances
+			(project "fsk-energymeter-wireless"
+				(path "/ca4d5e93-a581-4461-a00c-82521581d639"
+					(reference "Q2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "fsk-energymeter-wireless:R_V")
+		(at 354.33 217.17 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "90b224ab-a590-4799-8efd-571d5b074c95")
+		(property "Reference" "R13"
+			(at 357.505 215.9 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 357.505 218.44 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 354.33 217.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C25744"
+			(at 354.33 217.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 354.33 217.17 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0402WGF1002TCE"
+			(at 354.33 217.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "LCSC" "C25744"
+			(at 354.33 217.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL(Uniroyal Elec)"
+			(at 354.33 217.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "1"
+			(uuid "28adfa9c-4928-4474-9146-c13e3670b36c")
+		)
+		(pin "2"
+			(uuid "e3e35752-f971-46d0-818a-1586e0938e1e")
+		)
+		(instances
+			(project "fsk-energymeter-wireless"
+				(path "/ca4d5e93-a581-4461-a00c-82521581d639"
+					(reference "R13")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "fsk-energymeter-wireless:3V3_SYS")
+		(at 344.17 214.63 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f3788426-9d84-44e8-99d5-d81e1056f089")
+		(property "Reference" "#PWR045"
+			(at 344.17 214.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "3V3_SYS"
+			(at 344.17 210.82 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 344.17 214.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 344.17 214.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 344.17 214.63 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ea3b465e-8112-4012-8883-aa1498d48806")
+		)
+		(instances
+			(project "fsk-energymeter-wireless"
+				(path "/ca4d5e93-a581-4461-a00c-82521581d639"
+					(reference "#PWR045")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 344.17 214.63) (xy 354.33 214.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dfa6d477-92fe-4dc7-aa0f-8d93ef70dee9")
+	)
+	(wire
+		(pts
+			(xy 351.79 219.71) (xy 354.33 219.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f9f95489-90b3-43b1-bca1-25ff529121a2")
+	)
+	(wire
+		(pts
+			(xy 354.33 219.71) (xy 388.62 219.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6a324ab3-a3be-4221-a50f-9ad08df3ade5")
+	)
+	(wire
+		(pts
+			(xy 344.17 224.79) (xy 344.17 227.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b636b9d3-c74e-44e4-bc82-9b54a311ad4c")
+	)
+	(wire
+		(pts
+			(xy 344.17 227.33) (xy 335.28 227.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f601a4c6-eacd-431c-acff-f91b77f45ad8")
+	)
+	(junction
+		(at 344.17 214.63)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "30334688-4a0f-451d-ad63-030a250cb6fd")
+	)
+	(junction
+		(at 354.33 219.71)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "09e83296-706b-4ceb-bc46-266b0194c544")
+	)
+	(label "BOOT0"
+		(at 335.28 227.33 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "834107df-b60c-4c9e-90e7-03819ed46486")
 	)
 	(sheet_instances
 		(path "/"
