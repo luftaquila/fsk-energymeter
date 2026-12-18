@@ -101,10 +101,10 @@ jobs:
 
       # The KiCad package installs pcbnew for Ubuntu's system Python.
       - name: Check pad-to-pad length matching
-        if: ${{ !cancelled() && matrix.device == 'main' }}
+        if: ${{ !cancelled() }}
         run: |
           mkdir -p kicad-pcb
-          /usr/bin/python3 device/common/hardware/tools/check_routing_lengths.py --json kicad-pcb/lengths.json
+          /usr/bin/python3 device/common/hardware/tools/check_routing_lengths.py "$HARDWARE/$PROJECT.kicad_pcb" --json kicad-pcb/lengths.json
 
       - name: Export PCB views
         if: ${{ always() }}

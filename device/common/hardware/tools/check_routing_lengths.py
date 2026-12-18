@@ -1,9 +1,6 @@
-"""Check v2 routing skew between pad centres using KiCad 10's Python bindings.
+"""Check routing skew between pad centres using KiCad 10's Python bindings.
 
-Measure the shortest routed centreline, including board thickness per through
-via. Evaluate both USB-C orientations independently. Copper pours, stubs,
-and propagation delays are outside this check. Run PCB DRC separately.
-
+Shortest routed centreline plus board thickness per through via; pours and stubs are ignored.
 Exit codes: 0 pass, 1 skew limit exceeded, 2 input or measurement error.
 """
 
@@ -18,12 +15,8 @@ from collections import defaultdict
 from functools import cache
 from pathlib import Path
 
-BOARD = Path(__file__).resolve().parents[3] / "main/hardware/fsk-energymeter-main.kicad_pcb"
-
-# Each group compares individual signals to one reference, not to the
-# longest signal. Pin numbers distinguish branches on the same net.
-# Group, maximum difference (mm), reference, signals.
-GROUPS = (
+# (group, limit mm, reference, signals); each signal is compared with the reference.
+MAIN = (
     (
         "SD",
         0.50,
@@ -66,6 +59,11 @@ GROUPS = (
     ("USB HS B", 1.27, ("/USB_HS_DP", "U4.55", "J4.B6"), (("/USB_HS_DM", "U4.54", "J4.B7"),)),
     ("USB FS", 1.27, ("/USB_FS_DP", "U4.14", "J5.6"), (("/USB_FS_DM", "U4.13", "J5.1"),)),
 )
+WIRELESS = (
+    ("CAN bus", 1.00, ("/CAN_H", "U3.7", "J6.1"), (("/CAN_L", "U3.6", "J6.2"),)),
+    ("USB FS", 1.27, ("/USB_FS_DP", "U2.33", "J4.6"), (("/USB_FS_DM", "U2.32", "J4.1"),)),
+)
+GROUPS = {"fsk-energymeter-main": MAIN, "fsk-energymeter-wireless": WIRELESS}
 
 
 def xy(point):
@@ -156,7 +154,7 @@ class RoutedNet:
         raise ValueError(f"No routed path on {self.name} from {start} to {end}")
 
 
-def inspect(board):
+def inspect(board, groups):
     @cache
     def net(name):
         return RoutedNet(board, name)
@@ -165,7 +163,7 @@ def inspect(board):
         return {"net": name, "from": start, "to": end, "mm": net(name).length(start, end)}
 
     rows = []
-    for group, limit, timing, signals in GROUPS:
+    for group, limit, timing, signals in groups:
         reference = route(*timing)
         for pads in signals:
             signal = route(*pads)
@@ -190,6 +188,8 @@ def check(path):
     except ImportError as error:
         raise RuntimeError("Run with KiCad 10's Python (pcbnew and wx required)") from error
 
+    if path.stem not in GROUPS:
+        raise ValueError(f"No length groups for {path.name}")
     # Keep the console app alive while KiCad resolves configuration paths.
     wx.Log.SetLogLevel(wx.LOG_Warning)
     _app = wx.GetApp() or wx.AppConsole()
@@ -197,7 +197,7 @@ def check(path):
     board = pcbnew.LoadBoard(str(path.resolve()))
     if not board:
         raise ValueError(f"Cannot load {path}")
-    rows = inspect(board)
+    rows = inspect(board, GROUPS[path.stem])
     return {
         "board_sha256": digest,
         "through_via_mm": board.GetDesignSettings().GetBoardThickness() / 1_000_000,
@@ -209,9 +209,7 @@ def check(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "board", nargs="?", type=Path, default=BOARD, help="board to check (default: the v2 project PCB)"
-    )
+    parser.add_argument("board", type=Path, help="board to check: " + ", ".join(f"{k}.kicad_pcb" for k in GROUPS))
     parser.add_argument("--json", type=Path, metavar="FILE", help="write detailed measurements")
     args = parser.parse_args()
     try:
