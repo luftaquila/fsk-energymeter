@@ -3193,7 +3193,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "fsk-energymeter-wireless:M12A-05PMMR-SF7003"
+		(symbol "fsk-energymeter-wireless:MSAS-05PMMR-SF7003"
 			(pin_names
 				(offset 1.016)
 				(hide yes)
@@ -3213,7 +3213,7 @@
 					)
 				)
 			)
-			(property "Value" "M12A-05PMMR-SF7003"
+			(property "Value" "MSAS-05PMMR-SF7003"
 				(at 0 3.81 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3223,7 +3223,7 @@
 					)
 				)
 			)
-			(property "Footprint" "fsk-energymeter-wireless:M12A-05PMMR-SF7003"
+			(property "Footprint" "fsk-energymeter-wireless:MSAS-05PMMR-SF7003"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3234,7 +3234,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "https://amphenolltw.com/product-info/MetricCircularConnector/M-Series.M12.ACode/M12A-05PMMR-SF7003.html"
+			(property "Datasheet" "https://amphenolltw.com/product-info/MetricCircularConnector/M-Series.M12.ACode/MSAS-05PMMR-SF7003.html"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3256,7 +3256,7 @@
 					)
 				)
 			)
-			(property "MPN" "M12A-05PMMR-SF7003"
+			(property "MPN" "MSAS-05PMMR-SF7003"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3267,10 +3267,21 @@
 					)
 				)
 			)
-			(symbol "M12A-05PMMR-SF7003_0_1"
+			(symbol "MSAS-05PMMR-SF7003_0_1"
 				(rectangle
 					(start -1.27 1.27)
 					(end 1.27 -11.43)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.016 1.016)
+					(end 1.016 -11.176)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -3280,8 +3291,8 @@
 					)
 				)
 				(rectangle
-					(start -1.27 0.127)
-					(end 0 -0.127)
+					(start -1.016 0.127)
+					(end 0.254 -0.127)
 					(stroke
 						(width 0.1524)
 						(type default)
@@ -3291,8 +3302,8 @@
 					)
 				)
 				(rectangle
-					(start -1.27 -2.413)
-					(end 0 -2.667)
+					(start -1.016 -2.413)
+					(end 0.254 -2.667)
 					(stroke
 						(width 0.1524)
 						(type default)
@@ -3302,8 +3313,8 @@
 					)
 				)
 				(rectangle
-					(start -1.27 -4.953)
-					(end 0 -5.207)
+					(start -1.016 -4.953)
+					(end 0.254 -5.207)
 					(stroke
 						(width 0.1524)
 						(type default)
@@ -3313,8 +3324,8 @@
 					)
 				)
 				(rectangle
-					(start -1.27 -7.493)
-					(end 0 -7.747)
+					(start -1.016 -7.493)
+					(end 0.254 -7.747)
 					(stroke
 						(width 0.1524)
 						(type default)
@@ -3324,8 +3335,8 @@
 					)
 				)
 				(rectangle
-					(start -1.27 -10.033)
-					(end 0 -10.287)
+					(start -1.016 -10.033)
+					(end 0.254 -10.287)
 					(stroke
 						(width 0.1524)
 						(type default)
@@ -3335,10 +3346,10 @@
 					)
 				)
 			)
-			(symbol "M12A-05PMMR-SF7003_1_1"
+			(symbol "MSAS-05PMMR-SF7003_1_1"
 				(pin passive line
 					(at -5.08 0 0)
-					(length 3.81)
+					(length 4.064)
 					(name "~"
 						(effects
 							(font
@@ -3356,7 +3367,7 @@
 				)
 				(pin passive line
 					(at -5.08 -2.54 0)
-					(length 3.81)
+					(length 4.064)
 					(name "~"
 						(effects
 							(font
@@ -3374,7 +3385,7 @@
 				)
 				(pin power_out line
 					(at -5.08 -5.08 0)
-					(length 3.81)
+					(length 4.064)
 					(name "~"
 						(effects
 							(font
@@ -3392,7 +3403,7 @@
 				)
 				(pin passive line
 					(at -5.08 -7.62 0)
-					(length 3.81)
+					(length 4.064)
 					(name "~"
 						(effects
 							(font
@@ -3410,7 +3421,7 @@
 				)
 				(pin passive line
 					(at -5.08 -10.16 0)
-					(length 3.81)
+					(length 4.064)
 					(name "~"
 						(effects
 							(font
@@ -3419,6 +3430,24 @@
 						)
 					)
 					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -15.24 90)
+					(length 3.81)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "SH"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -6245,7 +6274,7 @@
 	)
 	(wire
 		(pts
-			(xy 290.83 86.36) (xy 302.26 86.36)
+			(xy 290.83 83.82) (xy 302.26 83.82)
 		)
 		(stroke
 			(width 0)
@@ -6905,7 +6934,7 @@
 	)
 	(wire
 		(pts
-			(xy 290.83 78.74) (xy 302.26 78.74)
+			(xy 290.83 76.2) (xy 302.26 76.2)
 		)
 		(stroke
 			(width 0)
@@ -7215,7 +7244,7 @@
 	)
 	(wire
 		(pts
-			(xy 290.83 88.9) (xy 302.26 88.9)
+			(xy 290.83 86.36) (xy 302.26 86.36)
 		)
 		(stroke
 			(width 0)
@@ -7745,7 +7774,7 @@
 	)
 	(wire
 		(pts
-			(xy 290.83 81.28) (xy 302.26 81.28)
+			(xy 290.83 78.74) (xy 302.26 78.74)
 		)
 		(stroke
 			(width 0)
@@ -8404,7 +8433,7 @@
 		(uuid "75357f55-c541-5a50-af3f-3c60c76ffeaa")
 	)
 	(label "KILL_OC"
-		(at 302.26 88.9 180)
+		(at 302.26 86.36 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8544,7 +8573,7 @@
 		(uuid "e02dabea-379f-5893-85ab-dd6333955ecd")
 	)
 	(label "CAN_L"
-		(at 302.26 81.28 180)
+		(at 302.26 78.74 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8584,7 +8613,7 @@
 		(uuid "ea377e83-bb70-50c2-8449-670d6f9fd257")
 	)
 	(label "CAN_H"
-		(at 302.26 78.74 180)
+		(at 302.26 76.2 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -16155,7 +16184,7 @@
 	)
 	(symbol
 		(lib_id "fsk-energymeter-wireless:GND")
-		(at 290.83 83.82 90)
+		(at 290.83 81.28 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -16165,7 +16194,7 @@
 		(dnp no)
 		(uuid "b4152e1c-36c6-555e-8545-6428ef5cfb17")
 		(property "Reference" "#PWR0025"
-			(at 290.83 83.82 0)
+			(at 290.83 81.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16176,7 +16205,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 290.83 88.265 0)
+			(at 290.83 85.725 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16187,7 +16216,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 290.83 83.82 0)
+			(at 290.83 81.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16198,7 +16227,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 290.83 83.82 0)
+			(at 290.83 81.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16209,7 +16238,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 290.83 83.82 0)
+			(at 290.83 81.28 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16225,6 +16254,83 @@
 			(project "fsk-energymeter-wireless"
 				(path "/ca4d5e93-a581-4461-a00c-82521581d639"
 					(reference "#PWR0025")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "fsk-energymeter-wireless:GND")
+		(at 285.75 91.44 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0fb662bb-7c64-4fd6-8a8a-aa4346417664")
+		(property "Reference" "#PWR0044"
+			(at 285.75 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 285.75 95.885 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 285.75 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 285.75 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 285.75 91.44 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "08d1a84b-b8c3-4d7b-9da5-a6ab7c42b642")
+		)
+		(instances
+			(project "fsk-energymeter-wireless"
+				(path "/ca4d5e93-a581-4461-a00c-82521581d639"
+					(reference "#PWR0044")
 					(unit 1)
 				)
 			)
@@ -16910,8 +17016,8 @@
 		)
 	)
 	(symbol
-		(lib_id "fsk-energymeter-wireless:M12A-05PMMR-SF7003")
-		(at 285.75 78.74 0)
+		(lib_id "fsk-energymeter-wireless:MSAS-05PMMR-SF7003")
+		(at 285.75 76.2 0)
 		(mirror y)
 		(unit 1)
 		(body_style 1)
@@ -16922,6 +17028,16 @@
 		(dnp no)
 		(uuid "cdac006e-8dc1-599a-9705-be33b3227b52")
 		(property "Reference" "J6"
+			(at 285.75 69.85 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MSAS-05PMMR-SF7003"
 			(at 285.75 72.39 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16931,18 +17047,8 @@
 				)
 			)
 		)
-		(property "Value" "M12A-05PMMR-SF7003"
-			(at 285.75 74.93 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "fsk-energymeter-wireless:M12A-05PMMR-SF7003"
-			(at 285.75 78.74 0)
+		(property "Footprint" "fsk-energymeter-wireless:MSAS-05PMMR-SF7003"
+			(at 285.75 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16952,8 +17058,8 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://amphenolltw.com/product-info/MetricCircularConnector/M-Series.M12.ACode/M12A-05PMMR-SF7003.html"
-			(at 285.75 78.74 0)
+		(property "Datasheet" "https://amphenolltw.com/product-info/MetricCircularConnector/M-Series.M12.ACode/MSAS-05PMMR-SF7003.html"
+			(at 285.75 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16964,7 +17070,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 285.75 78.74 0)
+			(at 285.75 76.2 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16973,8 +17079,8 @@
 				)
 			)
 		)
-		(property "MPN" "M12A-05PMMR-SF7003"
-			(at 285.75 78.74 0)
+		(property "MPN" "MSAS-05PMMR-SF7003"
+			(at 285.75 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16984,8 +17090,8 @@
 				)
 			)
 		)
-		(property "LCSC" "C21780510"
-			(at 285.75 78.74 0)
+		(property "LCSC" ""
+			(at 285.75 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16995,8 +17101,8 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Amphenol ICC"
-			(at 285.75 78.74 0)
+		(property "Manufacturer" "Amphenol LTW"
+			(at 285.75 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17020,6 +17126,9 @@
 		)
 		(pin "5"
 			(uuid "ed3e2e24-6505-5b8e-b950-da6649ffae1f")
+		)
+		(pin "SH"
+			(uuid "4c58fbe3-0387-47e1-8240-02536287eaba")
 		)
 		(instances
 			(project "fsk-energymeter-wireless"
@@ -18097,7 +18206,7 @@
 	)
 	(symbol
 		(lib_id "fsk-energymeter-wireless:LV")
-		(at 302.26 86.36 270)
+		(at 302.26 83.82 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -18107,7 +18216,7 @@
 		(dnp no)
 		(uuid "ec56afc8-c68b-558c-a10a-2b1a703c6deb")
 		(property "Reference" "#PWR0026"
-			(at 302.26 86.36 0)
+			(at 302.26 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18118,7 +18227,7 @@
 			)
 		)
 		(property "Value" "LV"
-			(at 306.07 86.36 90)
+			(at 306.07 83.82 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18129,7 +18238,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 302.26 86.36 0)
+			(at 302.26 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18140,7 +18249,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 302.26 86.36 0)
+			(at 302.26 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18151,7 +18260,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 302.26 86.36 0)
+			(at 302.26 83.82 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
