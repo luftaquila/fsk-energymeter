@@ -113,10 +113,21 @@ OUTER_SEAT = 0.8
 PRESS_Z = 1.80
 J1_GAP = 0.20
 J1_TOP_GAP, J1_REAR_GAP = 0.30, 0.25
-# Keep the 104 x 78 vehicle drill pattern centred, with a 6 mm offset
-# from each side wall (0.5 mm beside the 11 mm tool envelope).
+# Slots 1.5 mm either side of a 107 x 78 pattern take vehicle holes 104 to 110 apart.
 MOUNT_SEAT = BOTTOM + 6.0
-EARS = [(x, y) for x in (MOUNT_CX - 52, MOUNT_CX + 52) for y in (83.55, 161.55)]
+MOUNT_HOLE, MOUNT_TRAVEL = 5.6, 1.5
+MOUNT_PROJECTION = 12.5 + 2 * MOUNT_TRAVEL
+EARS = [(x, y) for x in (MOUNT_CX - 52 - MOUNT_TRAVEL, MOUNT_CX + 52 + MOUNT_TRAVEL)
+        for y in (83.55, 161.55)]
+
+
+def slot_ends(x, y):
+    """Bolt centres at the inner and outer end of an ear slot."""
+    out = 1 if x > MOUNT_CX else -1
+    return [(x - out * MOUNT_TRAVEL, y), (x + out * MOUNT_TRAVEL, y)]
+
+
+MOUNT_ENDS = [end for x, y in EARS for end in slot_ends(x, y)]
 LEDS = [POS["D6"], POS["D7"]]
 # 0.5 mm apart each way for two 0.4 mm lines between the bores, 0.2 mm out to clear the socket and H1.
 GUIDES = [(x + 0.2, y + dy) for (x, y), dy in zip(LEDS, (0.5, -0.5))]
@@ -249,11 +260,12 @@ def rear_pad():
 def mounting_foot(x, y):
     """Local X points out from the side wall, local Y in from the end face."""
     # The end face wraps the R4 corner; the R3 return is tangent to the long wall.
+    tip, beyond = MOUNT_PROJECTION, MOUNT_PROJECTION + 1.5
     plan = (
         cq.Workplane("XY")
         .moveTo(-4, 0)
-        .lineTo(10, 0).radiusArc((12.5, 2.5), -2.5)
-        .lineTo(12.5, 13.5).radiusArc((10, 16), -2.5)
+        .lineTo(tip - 2.5, 0).radiusArc((tip, 2.5), -2.5)
+        .lineTo(tip, 13.5).radiusArc((tip - 2.5, 16), -2.5)
         .lineTo(3, 16).radiusArc((0, 19), 3)
         .lineTo(-1, 19).lineTo(-1, 2).lineTo(-4, 2)
         .close().extrude(14).val().translate((0, 0, BOTTOM))
@@ -263,14 +275,14 @@ def mounting_foot(x, y):
     slope = 5 / 11
     roof = (
         cq.Workplane("XZ")
-        .polyline([(-5, BOTTOM), (14, BOTTOM), (14, seat), (11, seat), (-5, seat + 16*slope)])
+        .polyline([(-5, BOTTOM), (beyond, BOTTOM), (beyond, seat), (11, seat), (-5, seat + 16*slope)])
         .close().extrude(-21).val()
     )
     # 12.2 mm between the webs, for the 0.05 mm offset of the vehicle holes.
     recess = (
         cq.Workplane("XY")
         .moveTo(0, 4.9).radiusArc((3, 1.9), -3)
-        .lineTo(14, 1.9).lineTo(14, 14.1)
+        .lineTo(beyond, 1.9).lineTo(beyond, 14.1)
         .lineTo(2, 14.1).radiusArc((0, 16.1), 2)
         .close().extrude(10).val().translate((0, 0, seat))
     )
@@ -281,6 +293,13 @@ def mounting_foot(x, y):
     if front:
         foot = foot.mirror("XZ")
     return foot.translate((LEFT if x < LEFT else RIGHT, -FRONT if front else -REAR, 0))
+
+
+def mount_slot(x, y, z0, z1):
+    """Through slot along the ear, MOUNT_TRAVEL either side of the centre."""
+    t, half = MOUNT_TRAVEL, MOUNT_HOLE / 2
+    return join(pin(x - t, y, z0, z1, MOUNT_HOLE), pin(x + t, y, z0, z1, MOUNT_HOLE),
+                block(x - t, x + t, y - half, y + half, z0, z1))
 
 
 def tray():
@@ -324,7 +343,7 @@ def tray():
         pin(*OUTER, OUTER_FLOOR, OUTER_SEAT + 1, M3_POCKET),
         *pattern(FIXED, DECK - 7.2, DECK + 1, M3_POCKET),
         *pattern(SERVICE, OUTER_FLOOR, SIDE_TOP + 1, M3_POCKET),
-        *pattern(EARS, BOTTOM - 1, MOUNT_SEAT + 1, 5.6),
+        *(mount_slot(x, y, BOTTOM - 1, MOUNT_SEAT + 1) for x, y in EARS),
     )
 
 
@@ -812,7 +831,7 @@ def check_fit(parts, hardware, pcba):
     probe("J5_top", block(144.51, 149.99, 141.52, 149.66, 1.61, 50), opened)
     for i, (x, y) in enumerate(PCB):
         probe(f"H{i + 1}_tool", pin(x, y, 1.61, 50, 5.75), opened + ("M25_pcb",))
-    for i, (x, y) in enumerate(EARS):
+    for i, (x, y) in enumerate(MOUNT_ENDS):
         probe(f"foot_{i + 1}_tool", pin(x, y, MOUNT_SEAT + 0.01, 55, 11))
     for dz in (0.2, 0.5, 2, 5, 10, 15, 20, 25):
         lid = cq.Compound.makeCompound([parts["cover"], hardware["PMMA_D6"], hardware["PMMA_D7"]])
@@ -1047,17 +1066,29 @@ def check_fit(parts, hardware, pcba):
     assert gaps["shunt__tray"] >= 0.90, "Review remaining shunt clearances"
     # Include the inclined webs in the driver clearance, not just the case walls.
     above_seat = parts["tray"].intersect(block(81, 203, 70, 175, MOUNT_SEAT + 0.01, 25))
+    # Check the driver and the flat land at both ends of every slot.
     gaps["mount_tool__wall"] = []
-    for x, y in EARS:
-        driver = pin(x, y, MOUNT_SEAT + 0.01, 55, 11)
-        clearance = min(driver.distance(part) for part in (above_seat, parts["cover"], parts["panel"]))
-        gaps["mount_tool__wall"].append(round(clearance, 5))
-        assert clearance >= 0.50 - 1e-6
-        land = pin(x, y, BOTTOM, MOUNT_SEAT, 12).cut(pin(x, y, BOTTOM - 1, MOUNT_SEAT + 1, 5.6))
-        assert land.cut(parts["tray"]).Volume() < 1e-6
+    tip_margin = []
+    for cx, cy in EARS:
+        slot = mount_slot(cx, cy, BOTTOM - 1, MOUNT_SEAT + 1)
+        for x, y in slot_ends(cx, cy):
+            driver = pin(x, y, MOUNT_SEAT + 0.01, 55, 11)
+            clearance = min(driver.distance(part) for part in (above_seat, parts["cover"], parts["panel"]))
+            gaps["mount_tool__wall"].append(round(clearance, 5))
+            assert clearance >= 0.50 - 1e-6
+            land = pin(x, y, BOTTOM, MOUNT_SEAT, 12).cut(slot)
+            assert land.cut(parts["tray"]).Volume() < 1e-6
+        wall = RIGHT if cx > MOUNT_CX else LEFT
+        inner, outer = (abs(x - wall) for x, _ in slot_ends(cx, cy))
+        assert abs(inner - 6.0) < 1e-6  # The former 104 x 78 holes sit at the inner ends.
+        tip_margin.append(round(MOUNT_PROJECTION - outer - 6, 4))
+    assert tip_margin == [0.5] * 4
+    assert abs(boxes["tray"][0] - (LEFT - MOUNT_PROJECTION)) < 1e-4
+    assert abs(boxes["tray"][3] - (RIGHT + MOUNT_PROJECTION)) < 1e-4
     report["mount_mm"] = {
-        "base": MOUNT_SEAT - BOTTOM, "hole": 5.6, "flat_land_diameter": 12,
-        "projection": 12.5, "width": 16, "web": 1.9, "web_opening": 12.2,
+        "base": MOUNT_SEAT - BOTTOM, "slot": [MOUNT_HOLE, MOUNT_HOLE + 2 * MOUNT_TRAVEL],
+        "travel": MOUNT_TRAVEL, "flat_land_diameter": 12, "land_to_tip_at_outer_end": tip_margin[0],
+        "projection": MOUNT_PROJECTION, "width": 16, "web": 1.9, "web_opening": 12.2,
         "web_rise_at_wall": 5, "web_run": 11, "return_radius": 3, "tip_radius": 2.5,
     }
     gaps["left_knurl__shunt"] = round(min(
@@ -1082,7 +1113,10 @@ def check_fit(parts, hardware, pcba):
     envelope["body_x"] = [LEFT, RIGHT]
     envelope["left_post_diameter"] = LEFT_D
     envelope["mount_pitch"] = [EARS[2][0] - EARS[0][0], round(EARS[1][1] - EARS[0][1], 4)]
-    assert envelope["mount_pitch"] == [104, 78]
+    assert envelope["mount_pitch"] == [107, 78]
+    (li, lo), (ri, ro) = slot_ends(*EARS[0]), slot_ends(*EARS[2])
+    envelope["mount_pitch_range"] = [round(ri[0] - li[0], 4), round(ro[0] - lo[0], 4)]
+    assert envelope["mount_pitch_range"] == [104, 110]
     envelope["INV_front_inset"] = round(min(-b[4] for n, b in boxes.items()
                                             if n.startswith("F1:")) - FRONT, 4)
     assert envelope["INV_front_inset"] > 0
@@ -1205,8 +1239,14 @@ def save_parts(output, parts, hardware, pcba, *, plate=False):
     plan.layers.add("HOLES", color=3)
     plan.layers.add("WALL_EXTENTS", color=8)
     view = plan.modelspace()
+    plan.layers.add("SLOTS", color=1)
+    # Drill at the slot centres. The slot outlines show the +/-1.5 mm reach.
+    t, r = MOUNT_TRAVEL, MOUNT_HOLE / 2
     for x, y in EARS:
-        view.add_circle((x-MOUNT_CX, 122.55-y), 2.8, dxfattribs={"layer":"HOLES"})
+        u, v = x - MOUNT_CX, 122.55 - y
+        view.add_circle((u, v), r, dxfattribs={"layer":"HOLES"})
+        view.add_lwpolyline([(u - t, v - r, 0), (u + t, v - r, 1), (u + t, v + r, 0), (u - t, v + r, 1)],
+                            format="xyb", close=True, dxfattribs={"layer":"SLOTS"})
     y0, y1 = 122.55 - REAR, 122.55 - FRONT
     half_width = (RIGHT - LEFT) / 2
     view.add_lwpolyline([(-half_width, y0), (half_width, y0), (half_width, y1), (-half_width, y1)],
@@ -1234,7 +1274,7 @@ def print_plate(output):
     """Portable geometry-only 3MF. No machine instructions or printer profile."""
     objects, build = [], []
     for i, (name, turn, x, y) in enumerate(
-        [("tray", True, 6, 6), ("cover", True, 6, 117.5), ("panel", False, 106, 6)], 1
+        [("tray", True, 6, 6), ("cover", True, 6, 123.5), ("panel", False, 106, 6)], 1
     ):
         mesh = trimesh.load_mesh(output / (name + ".stl"))
         if turn:
