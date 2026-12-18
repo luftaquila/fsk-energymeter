@@ -127,16 +127,20 @@ LID_BORE_FLOOR = LID_JOINT - .10 - 4.15
 RIM_DROP = 2.0
 LID_TOP = LID_JOINT + LID_SEAT + LID_HEAD + LID_RECESS
 LID_INNER = 24.2 + DEPTH  # Keep the original inner face and GPS supports.
-# Face seal for a 1 mm silicone cord. The lid prints top face down in 0.2 mm layers, so the
-# mating face (4.20 above the bed) and the groove floor (3.60) both sit on layer boundaries.
-# Depth 0.60 gives 40 % nominal squeeze and 82 % groove fill; 0.70 cannot print in 0.2 mm layers.
+# Face seal for nominal 1 mm, 60 Shore A silicone cord. With the lid top face down, the
+# mating face (4.20 above the bed) and groove floor (3.40) are four 0.20 mm layers apart.
+# Nominal squeeze is 20%. Screen the cord diameter before assembly.
 SEAL_WIDTH = 1.60
-SEAL_DEPTH = 0.60
-# Extra lid bolts on the M12 and SMA rims as (x, side), side +1 on the M12 rim.
-# Both sit on one line at x 13. The SMA one keeps its head 4.25 outside the GPS patch
-# width. The M12 one is 13.2 right of the M12 axis, so its boss stays 3.4 from the M12
-# thread while the board tilts in.
-RIM_BOLTS = ((13.0, 1), (13.0, -1))
+SEAL_DEPTH = 0.80
+# All eight lid bolts share a single edge inset. Both side columns use the same three rows.
+LEFT, RIGHT = -27., 36.
+FRONT, SKY = -5.5, 80.5 + 14.0 + LONGER
+LID_INSET = 3.3
+LID_SIDES = (LEFT+LID_INSET, RIGHT-LID_INSET)
+LID_ROWS = (FRONT+LID_INSET, (FRONT+SKY)/2, SKY-LID_INSET)
+# At the exact X midpoint the M12 thread hits the boss during PCB insertion.
+RIM_X = 13.0
+RIM_BOLTS = ((RIM_X, LID_ROWS[0], 1), (RIM_X, LID_ROWS[-1], -1))
 RIM_BOSS = 1.6 + .8 + SEAL_WIDTH + 1.1  # insert, land, groove, land
 def boss(x,y,r,drop):
     """Full radius down to drop below the joint, then a 45 degree cone that prints without support."""
@@ -202,26 +206,23 @@ M3_INSERT, SEAT_BORE = 5.0, 4.4
 
 def build(gap=GROOVE, *, seats=True):
     # y points up the hoop. z=0 is the inside of the floor. All dimensions in mm.
-    extra=14.0+LONGER
-    left,right,front,sky=-27.,36.,-5.5,80.5+extra
     top,back=26+DEPTH,-2
     axis=14.1012
     def level(y):return LID_JOINT
     def plane(delta=0):
         return cq.Workplane("YZ",origin=(-40,0,0)).polyline([(-10,-10),(105,-10),(105,level(105)+delta),(-10,level(-10)+delta)]).close().extrude(85)
-    def outer(z,h):return box(left,right,front,sky,z,h,3.4)
-    inner_front = -.6
-    def opening(z,h):return box(-18.6,27.6,inner_front,76.5+extra,z,h,1.1)
+    def outer(z,h):return box(LEFT,RIGHT,FRONT,SKY,z,h,3.4)
+    inner_front,inner_sky = -.6,SKY-4.0
+    def opening(z,h):return box(-18.6,27.6,inner_front,inner_sky,z,h,1.1)
     slope=plane()
     base=outer(back,top).intersect(slope).cut(opening(0,top+2))
     lid=outer(back,LID_TOP).cut(slope).cut(opening(-1,LID_INNER))
     # A single planar face seal on the lid underside, SEAL_WIDTH x SEAL_DEPTH. The groove keeps
     # its outer edge, widens inwards and passes inside the two rim bolts on local lid bosses.
     w=SEAL_WIDTH
-    band=box(-21.3,30.3,-4.7,79.2+extra,-1,27+DEPTH,3.7).cut(box(-21.3+w,30.3-w,-4.7+w,79.2+extra-w,-2,28+DEPTH,3.7-w))
-    rims=[(x,front+3.1 if side>0 else sky-3.1,side) for x,side in RIM_BOLTS]
-    for x,y,side in rims:
-        line=-4.7+w/2 if side>0 else 79.2+extra-w/2
+    band=box(-21.3,30.3,-4.7,SKY-1.3,-1,27+DEPTH,3.7).cut(box(-21.3+w,30.3-w,-4.7+w,SKY-1.3-w,-2,28+DEPTH,3.7-w))
+    for x,y,side in RIM_BOLTS:
+        line=-4.7+w/2 if side>0 else SKY-1.3-w/2
         jog,half=detour(x,y,line,side)
         band=band.cut(box(x-half,x+half,line-w,line+w,-2,28+DEPTH)).union(jog)
         lid=lid.union(pin(x,y,LID_JOINT,LID_TOP,RIM_BOSS).intersect(outer(back,LID_TOP)))
@@ -229,8 +230,8 @@ def build(gap=GROOVE, *, seats=True):
     lid=lid.cut(gasket)
     if gap is not None: base,lid=cradle(base,lid,gap)
     screws=[];inserts=[]
-    corners=[(x,y) for x in (left+3.1,right-3.3) for y in (1.5,38.5+extra/2,75.5+extra)]
-    for x,y in corners+[(x,y) for x,y,side in rims]:
+    side_bolts=list(itertools.product(LID_SIDES,LID_ROWS))
+    for x,y in side_bolts+[(x,y) for x,y,side in RIM_BOLTS]:
         level0=level(y)
         flat=level0-.10
         head=level0+LID_SEAT
@@ -263,8 +264,8 @@ def build(gap=GROOVE, *, seats=True):
         base=base.union(post).cut(pin(x,y,POST_BORE,4.2,M2_BORE/2))
         pc_s.append(screw(x,y,5.6,M2_LENGTH,2,3.8,2,1.5))
         pc_i.append(pin(x,y,1.0,4.0,M2_BORE/2).cut(pin(x,y,.8,4.1,1.01)))
-    # Rim bolt bosses grow inwards under the seal land. Cut the insert bore again through them.
-    for x,y,side in rims:
+    # Cut the bores again after adding the seal supports to the inner walls.
+    for x,y,side in RIM_BOLTS:
         base=base.union(boss(x,y,RIM_BOSS,RIM_DROP).intersect(outer(back,LID_JOINT)))
         base=base.cut(pin(x,y,LID_BORE_FLOOR,24+DEPTH,M2_BORE/2))
     elems=list(gnss_components().values())
