@@ -2815,161 +2815,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "fsk-energymeter-wireless:SMF30CA"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "D"
-				(at 0 2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "SMF30CA"
-				(at 0 -2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "fsk-energymeter-wireless:SMF30CA_SOD-123FL"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2312280940_hongjiacheng-SMF30CA_C19077519.pdf"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "MPN" "SMF30CA"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "SMF30CA_0_1"
-				(polyline
-					(pts
-						(xy -1.27 1.016) (xy -1.27 -1.016) (xy 1.27 1.016) (xy 1.27 -1.016) (xy -1.27 1.016)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.27 0) (xy 1.27 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.508 1.016) (xy 0 1.016) (xy 0 -1.016) (xy -0.508 -1.016)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "SMF30CA_1_1"
-				(pin passive line
-					(at -2.54 0 0)
-					(length 1.27)
-					(name "A1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 2.54 0 180)
-					(length 1.27)
-					(name "A2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "fsk-energymeter-wireless:YSX321SL"
 			(pin_names
 				(hide yes)
@@ -18923,7 +18768,7 @@
 		)
 	)
 	(symbol
-		(lib_id "fsk-energymeter-wireless:SMF30CA")
+		(lib_id "Device:D_Zener_Small")
 		(at 312.42 205.74 270)
 		(unit 1)
 		(body_style 1)
@@ -18944,7 +18789,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SMF30CA"
+		(property "Value" "SMF30A"
 			(at 316.23 207.01 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18955,7 +18800,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "fsk-energymeter-wireless:SMF30CA_SOD-123FL"
+		(property "Footprint" "fsk-energymeter-wireless:SMF30A_SOD-123FL"
 			(at 312.42 205.74 0)
 			(hide yes)
 			(show_name no)
@@ -18966,7 +18811,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2312280940_hongjiacheng-SMF30CA_C19077519.pdf"
+		(property "Datasheet" "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2312041000_hongjiacheng-SMF30A_C19077518.pdf"
 			(at 312.42 205.74 0)
 			(hide yes)
 			(show_name no)
@@ -18987,7 +18832,7 @@
 				)
 			)
 		)
-		(property "MPN" "SMF30CA"
+		(property "MPN" "SMF30A"
 			(at 312.42 205.74 0)
 			(hide yes)
 			(show_name no)
@@ -18998,7 +18843,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C19077519"
+		(property "LCSC" "C19077518"
 			(at 312.42 205.74 0)
 			(hide yes)
 			(show_name no)
