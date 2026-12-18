@@ -1,13 +1,18 @@
-"""R7-F. Run in an empty directory with CadQuery 2.8. Dimensions in mm.
-Only the enclosure and interchangeable adapters are fabrication outputs.
-The M3 seats and clamp holes are 4.4 mm bores for M3 x 5 x 5 inserts, the meter's insert.
+# /// script
+# requires-python = ">=3.11,<3.14"
+# dependencies = ["cadquery==2.8.0"]
+# ///
+"""Print STLs of the interchangeable R7-F mounts: arch and fork. Dimensions in mm.
+Each mount is a plate under the tray rear with its own clamp, and prints plate face down.
+The M3 seats and clamp holes are 4.4 mm bores for M3 x 5 x 5 inserts, the main housing's insert.
+validate.py checks the mounts with the enclosure.
 """
-from itertools import combinations, product
+import argparse
+from itertools import product
 from pathlib import Path
+
 import cadquery as cq
-import numpy as np
-from housing import (HOOP_X, GROOVE, X, Y, FACE, SEAT_DEPTH, FLOOR, BOSS_RADIUS, M3_INSERT, SEAT_BORE,
-                     build, check_posts, check_lid_bores, box, pin, tube, sh, pack, screw, clash, bb)
+from housing import HOOP_X, X, Y, FACE, SEAT_BORE, OUT, STL, box, pin, tube, cad
 
 CY = 26.
 REAR = FACE - 6.
@@ -23,35 +28,12 @@ def ring(x, y, a, b, outer, inner):
     return pin(x, y, a, b, outer / 2).cut(pin(x, y, a-.1, b+.1, inner / 2))
 
 
-def check_tray(tray):
-    """Require the full bottom and a blind seat inside a solid corner."""
-    check_posts(tray)
-    assert abs(bb(tray)[4] - FACE) < .005
-    bed = box(-27, 36, -5.5, 57.5, FACE, 0, 3.4)
+def plate():
+    """Rear plate with the four M3 clearance holes."""
+    part = box(-27, 36, -5.5, 57.5, REAR, FACE, 3.4)
     for x,y in product(X,Y):
-        bore = pin(x,y,FACE-.1,FACE+SEAT_DEPTH,SEAT_BORE/2)
-        bed = bed.cut(bore)
-        pad = pin(x,y,FACE,FACE+SEAT_DEPTH+FLOOR,BOSS_RADIUS)
-        assert sh(pad.cut(bore)).cut(tray).Volume() < .00001, (x,y)
-        assert not clash(tray,bore)
-    assert sh(bed).cut(tray).Volume() < .00001
-
-
-def interface(gap=GROOVE):
-    base = build(gap)
-    plate = box(-27, 36, -5.5, 57.5, REAR, FACE, 3.4)
-    inserts, screws, washers, sleeves = [], [], [], []
-    for x,y in product(X,Y):
-        inserts.append(ring(x, y, FACE, FACE+M3_INSERT, SEAT_BORE, 3.02))
-        plate = plate.cut(pin(x, y, REAR-.1, FACE+.1, 2.55))
-        sleeves.append(ring(x, y, REAR+.05, FACE, 5, 3.3))
-        washers.append(ring(x, y, REAR-.5, REAR, 7, 3.2))
-        screws.append(screw(x, y, REAR-.5, 12, 3, 5.5, 3, 2.5, True))
-    base.update(M3_INSERTS=pack(inserts), M3_SCREWS=pack(screws),
-                M3_WASHERS=pack(washers), M3_SLEEVES=pack(sleeves))
-    check_tray(base['TRAY'])
-    check_lid_bores(base['TRAY'], base['LID_INSERTS'])
-    return base, plate
+        part = part.cut(pin(x, y, REAR-.1, FACE+.1, 2.55))
+    return part
 
 
 def saddle(part, axis):
@@ -93,48 +75,18 @@ def camera(plate):
     return fingers(plate, 2, REAR).val()
 
 
-OPTIONS = {'A': arch, 'B': camera}
-
-
-def closed_mesh(path):
-    """Every edge of the binary STL must belong to exactly two triangles."""
-    dtype = np.dtype([('n', '<f4', (3,)), ('tri', '<f4', (3,3)), ('a', 'u2')])
-    points = np.fromfile(path, dtype, offset=84)['tri'].reshape(-1,3).astype(float).round(5)
-    index = np.unique(points, axis=0, return_inverse=True)[1].reshape(-1,3)
-    edges = np.sort(np.vstack((index[:,[0,1]], index[:,[1,2]], index[:,[2,0]])), axis=1)
-    assert np.all(np.unique(edges, axis=0, return_counts=True)[1] == 2), path
-
-
-def export_part(folder, name, shape):
-    assert len(shape.Solids()) == 1 and shape.isValid(), name
-    cq.exporters.export(shape, str(folder / (name+'.step')))
-    path = folder / (name+'.stl')
-    shape.exportStl(str(path), tolerance=.015, angularTolerance=.10, relative=False)
-    closed_mesh(path)
-    loaded = cq.importers.importStep(str(folder / (name+'.step'))).val()
-    assert loaded.isValid() and len(loaded.Solids()) == 1
-    assert abs(shape.Volume(1e-7) - loaded.Volume(1e-7)) < .001
-    print(str(folder/name), bb(shape), 'volume cm3', round(shape.Volume()/1000,3), flush=True)
+MOUNTS = {'arch': arch, 'fork': camera}
 
 
 def main():
-    base, plate = interface()
-    common = Path('common')
-    common.mkdir(exist_ok=True)
-    for name in ('TRAY','LID'):
-        export_part(common, name, base[name])
-    for (a,p),(b,q) in combinations(base.items(),2):
-        assert clash(p,q)<.0001, (a,b)
-    for code, variant in OPTIONS.items():
-        folder = Path(code)
-        folder.mkdir(exist_ok=True)
-        adapter = variant(plate)
-        for name, shape in base.items():
-            assert clash(adapter, shape) < .0001, (code, name)
-        for x,y in product(X,Y):
-            assert not clash(pin(x,y,-100,REAR-.5,3), adapter), (code,x,y)
-        export_part(folder, 'ADAPTER', adapter)
-    print('PASS paired enclosure, seats, posts, tool access, STEP import, closed STL meshes')
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=OUT)
+    args = parser.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    for name, variant in MOUNTS.items():
+        path = args.out / f"wireless-mount-{name}.stl"
+        cad.write_stl(cad.Pose(variant(plate()), True).shape, path, **STL)
+        print(path, flush=True)
 
 
 if __name__ == '__main__':
