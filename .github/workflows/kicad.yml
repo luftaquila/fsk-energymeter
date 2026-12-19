@@ -19,6 +19,10 @@ jobs:
   schematic:
     name: schematic (${{ matrix.device }})
     runs-on: ubuntu-24.04
+    # Root, to write the checkout mounted from the runner.
+    container: &kicad
+      image: kicad/kicad:10.0
+      options: --user root
     strategy: &boards
       fail-fast: false
       matrix:
@@ -35,23 +39,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - &install-kicad
-        name: Install KiCad 10 and SVG renderer
+      - &kicad-libraries
+        name: Set up KiCad libraries
         run: |
-          sudo add-apt-repository --yes ppa:kicad/kicad-10.0-releases
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends kicad kicad-symbols kicad-footprints librsvg2-bin
-          mkdir -p "$HOME/.config/kicad/10.0"
-          cp /usr/share/kicad/template/sym-lib-table "$HOME/.config/kicad/10.0/sym-lib-table"
-          cp /usr/share/kicad/template/fp-lib-table "$HOME/.config/kicad/10.0/fp-lib-table"
-          kicad-cli --version
+          config="$HOME/.config/kicad/$(kicad-cli -v | cut -d . -f 1,2)"
+          mkdir -p "$config"
+          cp /usr/share/kicad/template/sym-lib-table /usr/share/kicad/template/fp-lib-table "$config/"
+          kicad-cli -v
 
-      - name: Export schematic and netlist
+      - name: Install SVG renderer
         run: |
-          mkdir -p kicad
-          kicad-cli sch export svg "$HARDWARE/$PROJECT.kicad_sch" -o kicad/ --no-background-color
-          kicad-cli sch export netlist "$HARDWARE/$PROJECT.kicad_sch" --format kicadxml -o "kicad/$PROJECT.net.xml"
-          rsvg-convert --background-color white --width 8000 "kicad/$PROJECT.svg" -o "kicad/$PROJECT-schematic.png"
+          apt-get update
+          apt-get install --yes --no-install-recommends librsvg2-bin
+
+      - name: Export schematic PNG
+        run: |
+          mkdir -p kicad svg
+          kicad-cli sch export svg "$HARDWARE/$PROJECT.kicad_sch" -o svg/ --no-background-color
+          rsvg-convert --background-color white --width 8000 "svg/$PROJECT.svg" -o "kicad/$PROJECT-schematic.png"
 
       - name: Check schematic ERC
         run: |
@@ -65,8 +70,7 @@ jobs:
           raise SystemExit(any(v["severity"] == "error" for v in findings))
           PY
 
-      # Preserve diagnostics and previews even when ERC reports errors.
-      # Warnings stay in the report but do not fail the job. They change with the KiCad version.
+      # ERC warnings do not fail the job; they change with the KiCad version.
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
@@ -77,40 +81,89 @@ jobs:
   pcb:
     name: pcb (${{ matrix.device }})
     runs-on: ubuntu-24.04
+    container: *kicad
     strategy: *boards
     env: *paths
     steps:
       - uses: actions/checkout@v4
 
-      - *install-kicad
+      - *kicad-libraries
 
+      # Both the stored board and a refilled copy must pass.
       - name: Check PCB routing and schematic parity
         run: |
-          mkdir -p kicad-pcb
-          kicad-cli pcb drc "$HARDWARE/$PROJECT.kicad_pcb" --refill-zones --schematic-parity --format json -o kicad-pcb/drc.json
+          mkdir -p kicad-pcb "$RUNNER_TEMP/refill"
+          cp -R device "$RUNNER_TEMP/refill/"
+          kicad-cli pcb drc "$RUNNER_TEMP/refill/$HARDWARE/$PROJECT.kicad_pcb" --refill-zones --save-board --schematic-parity --format json -o kicad-pcb/drc-refilled.json
+          kicad-cli pcb drc "$HARDWARE/$PROJECT.kicad_pcb" --schematic-parity --format json -o kicad-pcb/drc.json
           python3 - <<'PY'
           import json
           from collections import Counter
-          report = json.load(open("kicad-pcb/drc.json"))
-          errors = [v for v in report["violations"] if v["severity"] == "error"]
-          print("All DRC findings:", Counter((v["severity"], v["type"]) for v in report["violations"]))
-          print("Unconnected:", len(report["unconnected_items"]))
-          print("Schematic parity:", len(report["schematic_parity"]))
-          raise SystemExit(bool(errors or report["unconnected_items"] or report["schematic_parity"]))
+          failed = False
+          for name in ("drc-refilled", "drc"):
+              report = json.load(open(f"kicad-pcb/{name}.json"))
+              errors = [v for v in report["violations"] if v["severity"] == "error"]
+              print(f"{name}: all findings", dict(Counter((v["severity"], v["type"]) for v in report["violations"])),
+                    "unconnected", len(report["unconnected_items"]), "schematic parity", len(report["schematic_parity"]))
+              failed |= bool(errors or report["unconnected_items"] or report["schematic_parity"])
+          raise SystemExit(failed)
           PY
 
-      # The KiCad package installs pcbnew for Ubuntu's system Python.
+      # The stored fills and teardrops must match the refilled copy.
+      - name: Check that the zone fills are current
+        if: ${{ !cancelled() }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from collections import defaultdict
+          import pcbnew
+
+          def fills(path):
+              board = pcbnew.LoadBoard(path)
+              out = defaultdict(pcbnew.SHAPE_POLY_SET)
+              for zone in board.Zones():
+                  for layer in zone.GetLayerSet().Seq():
+                      if zone.HasFilledPolysForLayer(layer):
+                          out[(zone.GetNetname(), board.GetLayerName(layer))].BooleanAdd(zone.GetFilledPolysList(layer))
+              return out
+
+          board = f"{os.environ['HARDWARE']}/{os.environ['PROJECT']}.kicad_pcb"
+          stored = fills(board)
+          refilled = fills(os.path.join(os.environ["RUNNER_TEMP"], "refill", board))
+          diffs = []
+          for key in sorted(set(stored) | set(refilled)):
+              only_stored = pcbnew.SHAPE_POLY_SET(stored[key])
+              only_stored.BooleanSubtract(refilled[key])
+              only_refilled = pcbnew.SHAPE_POLY_SET(refilled[key])
+              only_refilled.BooleanSubtract(stored[key])
+              diffs.append(((only_stored.Area() + only_refilled.Area()) / 1e12, key))
+          diffs.sort(reverse=True)
+          for area, (net, layer) in diffs[:5]:
+              print(f"{net} {layer}: {area:.4f} mm2 differs")
+          stale = [d for d in diffs if d[0] > 0.01]
+          print(f"{len(stale)} net and layer pairs differ by more than 0.01 mm2")
+          raise SystemExit(bool(stale))
+          PY
+
       - name: Check pad-to-pad length matching
         if: ${{ !cancelled() }}
         run: |
           mkdir -p kicad-pcb
-          /usr/bin/python3 device/common/hardware/tools/check_routing_lengths.py "$HARDWARE/$PROJECT.kicad_pcb" --json kicad-pcb/lengths.json
+          python3 device/common/hardware/tools/check_routing_lengths.py "$HARDWARE/$PROJECT.kicad_pcb" --json kicad-pcb/lengths.json
 
-      - name: Export PCB views
-        if: ${{ always() }}
+      # "Exclude from BOM/position files" keeps the hand-soldered parts out.
+      - name: Export JLCPCB files
         run: |
-          kicad-cli pcb export svg "$HARDWARE/$PROJECT.kicad_pcb" --layers F.Cu,F.Silkscreen,Edge.Cuts --mode-single --fit-page-to-board --exclude-drawing-sheet -o kicad-pcb/top.svg
-          kicad-cli pcb export svg "$HARDWARE/$PROJECT.kicad_pcb" --layers B.Cu,Edge.Cuts --mode-single --fit-page-to-board --exclude-drawing-sheet -o kicad-pcb/bottom.svg
+          out=kicad-pcb/gerbers
+          plots="$RUNNER_TEMP/gerber"
+          mkdir -p "$out" "$plots"
+          kicad-cli pcb export gerbers "$HARDWARE/$PROJECT.kicad_pcb" --board-plot-params -o "$plots/"
+          kicad-cli pcb export drill "$HARDWARE/$PROJECT.kicad_pcb" --format excellon --excellon-separate-th -o "$plots/"
+          (cd "$plots" && python3 -m zipfile -c "$GITHUB_WORKSPACE/$out/GERBER-$PROJECT.zip" *)
+          kicad-cli sch export bom "$HARDWARE/$PROJECT.kicad_sch" --fields 'Value,Reference,Footprint,LCSC,${QUANTITY}' --labels 'Comment,Designator,Footprint,LCSC,Quantity' --group-by 'LCSC,Value,Footprint' --ref-range-delimiter '' --exclude-dnp -o "$out/BOM-$PROJECT.csv"
+          kicad-cli pcb export pos "$HARDWARE/$PROJECT.kicad_pcb" --format csv --units mm --side both --exclude-dnp -o "$out/CPL-$PROJECT.csv"
+          sed -i '1s/^Ref,Val,Package,PosX,PosY,Rot,Side$/Designator,Val,Package,Mid X,Mid Y,Rotation,Layer/' "$out/CPL-$PROJECT.csv"
+          head -n 1 "$out/CPL-$PROJECT.csv" | grep -qx 'Designator,Val,Package,Mid X,Mid Y,Rotation,Layer'
 
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
