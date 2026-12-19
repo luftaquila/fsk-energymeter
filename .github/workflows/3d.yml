@@ -1,0 +1,54 @@
+name: Check and export housing
+
+on:
+  push:
+    branches:
+      - '**'
+    paths:
+      - 'device/*/3d/*.py'
+      - 'device/common/3d/**'
+      - 'device/*/hardware/*.kicad_pcb'
+      - 'device/*/hardware/libraries/**'
+      - '.github/workflows/3d.yml'
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  housing:
+    name: housing (${{ matrix.device }})
+    runs-on: ubuntu-24.04
+    # The full image has the KiCad 3D models that validate.py needs in the board STEP.
+    # It runs as its own user. Root can write the checkout mounted from the runner.
+    container:
+      image: kicad/kicad:10.0-full
+      options: --user root
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [main, wireless]
+    env:
+      DEVICE: ${{ matrix.device }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # The scripts list their packages for uv. They are checked locally with Python 3.12.
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Build housing STLs
+        run: |
+          uv run --python 3.12 "device/$DEVICE/3d/housing.py" --out stl
+          if [ "$DEVICE" = wireless ]; then
+            uv run --python 3.12 device/wireless/3d/mounts.py --out stl
+          fi
+
+      - name: Check the housing against the board
+        run: uv run --python 3.12 "device/$DEVICE/3d/validate.py"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fsk-energymeter-${{ matrix.device }}-3d
+          path: stl/
+          if-no-files-found: error

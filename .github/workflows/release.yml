@@ -4,51 +4,65 @@ on:
   push:
     tags:
       - v*
+  # A manual run builds the two archives as a run artifact and publishes nothing.
+  workflow_dispatch:
 
 jobs:
-  build-firmware:
-    uses: ./.github/workflows/firmware.yml
-  build-schematic:
+  hardware:
     uses: ./.github/workflows/kicad.yml
-  # build-native:
-  #   uses: ./.github/workflows/native.yml
-  build-html:
-    uses: ./.github/workflows/web-bundle.yml
-  deploy-web:
-    uses: ./.github/workflows/web.yml
+  housing:
+    uses: ./.github/workflows/3d.yml
+  package:
+    name: package
+    runs-on: ubuntu-latest
+    needs: [hardware, housing]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Build release archives
+        run: |
+          for board in main wireless; do
+            mkdir -p "fsk-energymeter-pcb/$board" "fsk-energymeter-3d/$board"
+            cp "artifacts/fsk-energymeter-$board-schematic/fsk-energymeter-$board-schematic.png" "fsk-energymeter-pcb/$board/"
+            cp -R "artifacts/fsk-energymeter-$board-pcb/gerbers" "fsk-energymeter-pcb/$board/"
+            cp artifacts/fsk-energymeter-$board-3d/*.stl "fsk-energymeter-3d/$board/"
+          done
+          zip -r fsk-energymeter-pcb.zip fsk-energymeter-pcb
+          zip -r fsk-energymeter-3d.zip fsk-energymeter-3d
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fsk-energymeter-release
+          path: |
+            fsk-energymeter-pcb.zip
+            fsk-energymeter-3d.zip
+          if-no-files-found: error
   release:
     name: release
+    if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
-    needs: [build-firmware, build-schematic, build-html]
+    needs: package
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-      - run: |
-          zip -r fsk-energymeter-firmware.zip fsk-energymeter-firmware
-          # (cd build.fsk-energymeter-macos-arm64 && zip -r ../fsk-energymeter-viewer-macos-arm64.app.zip .)
-          # mv build.fsk-energymeter-windows-x64/fsk-energymeter.exe fsk-energymeter-viewer-windows-x64.exe
-          # mv build.fsk-energymeter-linux-x64/fsk-energymeter*.AppImage fsk-energymeter-viewer-linux-x64.AppImage
-          zip -r fsk-energymeter-main-schematic.zip fsk-energymeter-main-schematic
-          mv html/fsk-energymeter.html fsk-energymeter-viewer.html
+        with:
+          name: fsk-energymeter-release
       - uses: ncipollo/release-action@v1
         with:
           allowUpdates: true
           artifacts: |
-            fsk-energymeter-firmware.zip
-            fsk-energymeter-main-schematic.zip
-            fsk-energymeter-viewer.html
-            # fsk-energymeter-viewer-windows-x64.exe
-            # fsk-energymeter-viewer-macos-arm64.app.zip
-            # fsk-energymeter-viewer-linux-x64.AppImage
+            fsk-energymeter-pcb.zip
+            fsk-energymeter-3d.zip
           commit: ${{ github.sha }}
           tag: ${{ github.ref_name }}
           body: |
-            Hardware: v2 schematic only; PCB and enclosure manufacturing files are not included.
-            The firmware artifact still targets v1 STM32 hardware.
+            v2 hardware: the main meter and the wireless module.
 
-            ### FSK-EEM Viewer
+            * `fsk-energymeter-pcb.zip`: schematic PNG and JLCPCB files (Gerber and drill ZIP, BOM, CPL) for each board
+            * `fsk-energymeter-3d.zip`: housing STLs for each board
 
-            * https://fsk.luftaquila.io/energymeter
-            * Download `fsk-energymeter-viewer.html` and open it with your browser
+            Hand-soldered parts, not in the BOM or CPL:
 
-            To use the Device Configuration tab in macOS, use the Chromium (Chrome) browser. ([Reference](https://github.com/luftaquila/fsk-energymeter?tab=readme-ov-file#6-troubleshootings))
+            * Main: J1 Molex 5569-04A2 (LV/CAN), J2 Molex 5569-02A2 (HV), J6 shunt sense pins
+            * Wireless: C34 Eaton KR-5R5V334-R supercapacitor, J6 Amphenol MSAS-05PMMR-SF7003 M12 connector
+
+            Main J5 and wireless J4 are USB service holes and stay unpopulated.
