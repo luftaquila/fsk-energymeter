@@ -19,8 +19,8 @@ import numpy as np
 from housing import (BOARD_DX, FACE, LID_BORE_FLOOR, LID_JOINT, LID_ROWS, LID_SEAT, LID_SIDES, M2_BORE,
                      PCB_POST_D, PCB_POSTS, POST_BORE, PRINT, RIM_BOLTS, RIM_BOSS, RIM_DROP,
                      SEAT_BORE, SEAT_DEPTH,
-                     SMA_X, STL, BOSS_RADIUS, FLOOR, X, Y, box, build, cad, pin, sh, tube)
-from mounts import CY, MOUNTS, PIVOT, REAR, hardware, plate
+                     SMA_X, STL, BOSS_RADIUS, FLOOR, HOOP_X, X, Y, box, build, cad, pin, sh, tube)
+from mounts import CY, MOUNTS, PIVOT, REAR, hardware, plate, vehicle
 
 BOARD = Path(__file__).resolve().parents[1] / "hardware" / "fsk-energymeter-wireless.kicad_pcb"
 # KiCad places the board outline (125.25..171.75, 85.75..124.25) at x -18..28.5, y 0..38.5.
@@ -89,14 +89,36 @@ def check_models(d):
 
 
 def check_mounts(d):
+    """Each mount with its vehicle-side parts: no interference with the enclosure or each other,
+    the M3 and clamp bolt paths, and for the fork the pivot tool path and the pitch stops."""
     for name, variant in MOUNTS.items():
         mount = variant(plate())
         assert mount.isValid() and len(mount.Solids()) == 1, name
-        for k, shape in d.items():
-            assert cad.clash(mount, shape) < .0001, (name, k)
         for x, y in itertools.product(X, Y):
             assert not cad.clash(sh(pin(x, y, -100, REAR-.5, 3)), mount), (name, x, y)
-    print('mounts: no interference, all four M3 bolt paths clear', flush=True)
+        parts = dict(ADAPTER=mount, **vehicle(name))
+        for k, v in parts.items():
+            assert v.isValid() and v.Volume() > 0, (name, k)
+        fitted = dict(d, **parts)
+        for (a, p), (b, q) in itertools.combinations(fitted.items(), 2):
+            if a in parts or b in parts:
+                assert (hit := cad.clash(p, q)) < .0001, (name, a, b, hit)
+        for s in parts['CLAMP_SCREWS'].Solids():
+            x0, y0, z0, x1, y1, _ = cad.bounds(s)
+            stem = sh(pin((x0+x1)/2, (y0+y1)/2, -100, z0, 3))
+            assert not any(cad.clash(stem, parts[k]) for k in ('HOOP', 'CLAMP_LOWER', 'CLAMP_UPPER')), name
+        if name == 'fork':
+            # The stops end the pitch beyond 0.4 degrees either way.
+            for angle in (-.6, -.3, .3, .6):
+                hit = cad.clash(mount.rotate((0, CY, PIVOT), (1, CY, PIVOT), angle), parts['RECEIVER'])
+                print(f'mounts: fork pitch {angle:+.1f} deg, overlap {hit:.3f} mm3', flush=True)
+                assert (hit > 0) == (abs(angle) > .4), angle
+            for side in (-1, 1):
+                stem = sh(cq.Workplane("YZ", origin=(HOOP_X+side*8.7, CY, PIVOT)).circle(6).extrude(70*side))
+                assert not cad.clash(stem, mount) and not cad.clash(stem, parts['RECEIVER']), side
+        depth = cad.bounds(d['LID'])[5] - min(cad.bounds(v)[2] for v in fitted.values())
+        print(f'mounts: {name}, lid to rear {depth:.2f} mm', flush=True)
+    print('mounts: no interference with the vehicle-side parts, M3 and clamp bolt paths clear', flush=True)
 
 
 def board_parts(d):

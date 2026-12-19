@@ -5,14 +5,16 @@
 """Print STLs of the interchangeable R7-F mounts: arch and fork. Dimensions in mm.
 Each mount is a plate under the tray rear with its own clamp, and prints plate face down.
 The M3 seats and clamp holes are 4.4 mm bores for M3 x 5 x 5 inserts, the main housing's insert.
-validate.py checks the mounts with the enclosure.
+vehicle() gives the vehicle-side reference parts of each mount, which are not printed.
+validate.py checks the mounts and their vehicle-side parts with the enclosure.
 """
 import argparse
+import math
 from itertools import product
 from pathlib import Path
 
 import cadquery as cq
-from housing import HOOP_X, X, Y, FACE, M3_INSERT, SEAT_BORE, OUT, STL, box, cad, pack, pin, screw, tube
+from housing import HOOP_X, X, Y, FACE, M3_INSERT, SEAT_BORE, OUT, STL, box, cad, pack, pin, screw, sh, tube
 
 CY = 26.
 REAR = FACE - 6.
@@ -88,6 +90,51 @@ def camera(plate):
 
 
 MOUNTS = {'arch': arch, 'fork': camera}
+
+
+def clamps(axis):
+    """Caps, 0.8 mm installed liners and M3 x 12 clamp hardware on an illustrative Ø25.4 x 1.8 mm
+    roll hoop tube at height axis."""
+    ax, z = HOOP_X, axis
+    pipe = tube(ax, z, -12, 85, 12.7).cut(tube(ax, z, -13, 86, 10.9))
+    bolts, washers, bushes, inner, outer, caps = [], [], [], [], [], []
+    for y in (10., 41.):
+        bore = tube(ax, z, y-7, y+7, 13.5)
+        cap = tube(ax, z, y-6, y+6, 16.95).intersect(box(ax-20, ax+20, y-7, y+7, z-18.5, z-.8))
+        cap = cap.union(box(ax-22.5, ax+22.5, y-6, y+6, z-5, z-.8, 2.55)).cut(bore)
+        liner = tube(ax, z, y-5.5, y+5.5, 13.5).cut(tube(ax, z, y-6, y+6, 12.7))
+        inner.append(liner.intersect(box(ax-15, ax+15, y-6, y+6, z+.8, z+14.5)))
+        outer.append(liner.intersect(box(ax-15, ax+15, y-6, y+6, z-17.5, z-.8)))
+        for x in (ax-18.25, ax+18.25):
+            cap = cap.cut(pin(x, y, z-19.5, z-.5, 1.725)).cut(pin(x, y, z-19.5, z-5, 3.8))
+            bushes.append(ring(x, y, z+.8, z+.8+M3_INSERT, SEAT_BORE, 3.02))
+            washers.append(ring(x, y, z-5.5, z-5, 7, 3.22))
+            bolts.append(screw(x, y, z-5.5, 12, 3, 5.5, 3, 2.5, True))
+        caps.append(cap.val())
+    return dict(CLAMP_LOWER=caps[0], CLAMP_UPPER=caps[1], HOOP=pipe.val(),
+                EPDM=pack(inner), CAP_EPDM=pack(outer), CLAMP_SCREWS=pack(bolts),
+                WASHERS=pack(washers), CLAMP_INSERTS=pack(bushes))
+
+
+def vehicle(name):
+    """Vehicle-side reference parts of mount name: the clamps, and for the fork also the receiver
+    with its M5 pivot bolt, nut and washers. Not printed."""
+    if name == 'arch':
+        return clamps(SEAT_A)
+    assert name == 'fork'
+
+    def pivot(part):
+        return sh(part.rotate((0, 0, 0), (0, 1, 0), 90).translate((HOOP_X, CY, PIVOT)))
+
+    axis = STOP_FACE - 21.5
+    mate = fingers(box(HOOP_X-13, HOOP_X+13, 1, 51, STOP_FACE-6, STOP_FACE, 3), 3, STOP_FACE)
+    mate = saddle(mate, axis)
+    bolt = pivot(screw(0, 0, 8.7, 25, 5, 8.5, 5, 4))
+    left, right = [pivot(ring(0, 0, z, z+1, 10, 5.3)) for z in (-8.7, 7.7)]
+    nut = (cq.Workplane("XY", origin=(0, 0, -13.7)).polygon(6, 8/math.cos(math.pi/6))
+           .extrude(5).cut(pin(0, 0, -14, -8, 2.51)))
+    return dict(RECEIVER=mate.val(), M5_PIVOT=bolt,
+                M5_NUT=pivot(nut), M5_LEFT=left, M5_RIGHT=right, **clamps(axis))
 
 
 def main():
