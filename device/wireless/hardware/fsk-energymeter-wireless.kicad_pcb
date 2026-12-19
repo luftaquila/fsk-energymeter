@@ -9896,6 +9896,17 @@
 				)
 			)
 		)
+		(property "LCSC" "N/A"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d1374009-936b-4024-8235-215647f00dfa")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Manufacturer" "Eaton"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -9921,7 +9932,7 @@
 			)
 		)
 		(path "/074bd580-15fc-55b0-9b10-d60ca7408174")
-		(attr through_hole exclude_from_pos_files)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -3.05 -3.6)
@@ -15800,7 +15811,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C21780510"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -15827,7 +15838,7 @@
 		(path "/cdac006e-8dc1-599a-9705-be33b3227b52")
 		(sheetname "/")
 		(sheetfile "fsk-energymeter-wireless.kicad_sch")
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 3.52 1.52)

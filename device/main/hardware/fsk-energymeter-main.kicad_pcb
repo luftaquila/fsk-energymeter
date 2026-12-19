@@ -984,7 +984,7 @@
 				)
 			)
 		)
-		(property "LCSC" "N/A - catalog C234187 is reference only"
+		(property "LCSC" "C234187"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -1080,7 +1080,7 @@
 				)
 			)
 		)
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.3 2.11)
@@ -6234,7 +6234,7 @@
 				)
 			)
 		)
-		(attr through_hole exclude_from_pos_files)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -42.5 -18)
@@ -10419,7 +10419,7 @@
 				)
 			)
 		)
-		(property "LCSC" "N/A - external procurement"
+		(property "LCSC" "C55371224"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -14547,7 +14547,7 @@
 				)
 			)
 		)
-		(property "LCSC" "N/A - catalog C240831 is reference only"
+		(property "LCSC" "C240831"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -14667,7 +14667,7 @@
 				)
 			)
 		)
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.3 2.11)
