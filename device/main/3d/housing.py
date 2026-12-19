@@ -51,6 +51,11 @@ def placements():
     return result
 
 
+def board_location():
+    """KiCad board STEP to the housing frame, as placements()."""
+    return cq.Location(cq.Vector(BOARD_DX, -BOARD_DY, 0), cq.Vector(0, 0, 1), 90)
+
+
 POS = placements()
 PCB = [POS[k] for k in ("H1", "H2", "H3")]
 # Panel and lid corner screws from the case edges. Not used by the mounting ears.

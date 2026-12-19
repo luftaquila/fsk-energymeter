@@ -11,16 +11,14 @@ import cadquery as cq
 import numpy as np
 
 from housing import *  # noqa: F403
-from housing import BOARD, PRINT, STL, cad, hardware, make, placements
+from housing import BOARD, PRINT, STL, board_location, cad, hardware, make, placements
 
 bounds = cad.bounds
 
 
 def placed_pcba(board):
     """Find reference solids by geometry, independent of KiCad STEP ordering."""
-    # Same turn as placements(), in model space where Y points up.
-    board = board.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 90)
-    objects = board.translate(cq.Vector(BOARD_DX, -BOARD_DY, 0)).Solids()
+    objects = board.moved(board_location()).Solids()
     groups = {}
     for i, s in enumerate(objects):
         x, a, z, u, b, v = bounds(s)

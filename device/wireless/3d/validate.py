@@ -16,16 +16,12 @@ import cadquery as cq
 import fcl
 import numpy as np
 
-from housing import (BOARD_DX, FACE, LID_BORE_FLOOR, LID_JOINT, LID_ROWS, LID_SEAT, LID_SIDES, M2_BORE,
-                     PCB_POST_D, PCB_POSTS, POST_BORE, PRINT, RIM_BOLTS, RIM_BOSS, RIM_DROP,
-                     SEAT_BORE, SEAT_DEPTH,
-                     SMA_X, STL, BOSS_RADIUS, FLOOR, HOOP_X, X, Y, box, build, cad, pin, sh, tube)
+from housing import (BOARD, BOARD_DX, BOARD_Z, FACE, LID_BORE_FLOOR, LID_JOINT, LID_ROWS, LID_SEAT, LID_SIDES,
+                     M12_AXIS, M2_BORE, ORIGIN, PCB_POST_D, PCB_POSTS, POST_BORE, PRINT, RIM_BOLTS, RIM_BOSS,
+                     RIM_DROP, SEAT_BORE, SEAT_DEPTH, SMA_X, STL, BOSS_RADIUS, FLOOR, HOOP_X, X, Y,
+                     board_location, box, build, cad, pin, sh, tube)
 from mounts import CY, MOUNTS, PIVOT, REAR, hardware, plate, vehicle
 
-BOARD = Path(__file__).resolve().parents[1] / "hardware" / "fsk-energymeter-wireless.kicad_pcb"
-# KiCad places the board outline (125.25..171.75, 85.75..124.25) at x -18..28.5, y 0..38.5.
-ORIGIN = "143.25x124.25mm"
-M12_AXIS = 14.1012
 # Parts the board and its components must not enter once assembled.
 ASSEMBLED = ["TRAY", "LID", "GPS", "PCB_SCREWS", "PCB_INSERTS", "SMA_BODY", "SMA_BOOT", "LID_SCREWS",
              "LID_INSERTS"]
@@ -35,7 +31,7 @@ ASSEMBLED = ["TRAY", "LID", "GPS", "PCB_SCREWS", "PCB_INSERTS", "SMA_BODY", "SMA
 KEYS = [[0, -18, 20, 48.0, 34], [.22, -18, 20, 48.0, 7.0], [.30, -18, 20, 52.6, 7.0],
         [.32, -18, 20, 52.6, 5.5], [.51, -18, 0, 52.6, 5.5], [.75, 0, 0, 52.6, 4.45],
         [.8, 0, 0, 52.6, 4.03], [.98, 0, 0, 38.5, 4.03], [1, 0, 0, 38.5, 4.0]]
-EDGE = (-18.0 + BOARD_DX, 38.5, 4.0)  # left edge, GPS edge and underside of the seated board
+EDGE = (-18.0 + BOARD_DX, 38.5, BOARD_Z)  # left edge, GPS edge and underside of the seated board
 WIDTH = 46.5
 STAGES = (("descent", 0, .32), ("roll", .32, .51), ("pitch", .51, .75), ("settle", .75, .8))
 MESH = (.008, .05)  # tessellation tolerance and angle for the path check
@@ -130,7 +126,7 @@ def board_parts(d):
     names = [n for n, _ in items]
     pcb = [n for n in names if n not in refs]
     assert len(pcb) == 1 and set(names) - set(pcb) == refs, (pcb, refs ^ set(names))
-    parts = {('PCB' if n == pcb[0] else n): s.translate((BOARD_DX, 0, 4.0)) for n, s in items}
+    parts = {('PCB' if n == pcb[0] else n): s.moved(board_location()) for n, s in items}
     # The vendor STEP fuses the loose nut into the connector. Keep the body inside the
     # enclosure and replace the mating section by clearance envelopes.
     j6 = parts.pop('J6')

@@ -39,10 +39,13 @@ jobs:
 
       - name: Build housing STLs
         run: |
-          uv run --python 3.12 "device/$DEVICE/3d/housing.py" --out stl
+          uv run --python 3.12 "device/$DEVICE/3d/housing.py" --out 3d
           if [ "$DEVICE" = wireless ]; then
-            uv run --python 3.12 device/wireless/3d/mounts.py --out stl
+            uv run --python 3.12 device/wireless/3d/mounts.py --out 3d
           fi
+
+      - name: Build the assembly STEP
+        run: uv run --python 3.12 "device/$DEVICE/3d/assembly.py" --out 3d
 
       - name: Check the housing against the board
         run: uv run --python 3.12 "device/$DEVICE/3d/validate.py"
@@ -50,5 +53,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: fsk-energymeter-${{ matrix.device }}-3d
-          path: stl/
+          path: 3d/
           if-no-files-found: error

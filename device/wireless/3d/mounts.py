@@ -6,7 +6,7 @@
 Each mount is a plate under the tray rear with its own clamp, and prints plate face down.
 The M3 seats and clamp holes are 4.4 mm bores for M3 x 5 x 5 inserts, the main housing's insert.
 vehicle() gives the vehicle-side reference parts of each mount, which are not printed.
-validate.py checks the mounts and their vehicle-side parts with the enclosure.
+validate.py checks the mounts with the enclosure and assembly.py places them in the STEP files.
 """
 import argparse
 import math

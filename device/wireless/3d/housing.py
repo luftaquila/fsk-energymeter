@@ -41,6 +41,22 @@ def screw(x,y,z,length,diameter,head,h,key,reverse=False):
 # The existing PCB is translated only. The SMA recess is on the right.
 WALL_X=34.0
 BOARD_DX=-0.20
+# kicad-cli exports the board with its origin at ORIGIN, which puts the outline (125.25..171.75,
+# 85.75..124.25) at x -18..28.5, y 0..38.5. Seated, it moves by BOARD_DX and its underside is at
+# BOARD_Z. J6's M12 axis runs along Y at height M12_AXIS. Its model carries the panel nut at
+# y J6_NUT, outside radius J6_NUT_BORE from the axis; fitted, the nut sits on the front wall.
+BOARD = Path(__file__).resolve().parents[1] / "hardware" / "fsk-energymeter-wireless.kicad_pcb"
+ORIGIN = "143.25x124.25mm"
+BOARD_Z = 4.0
+M12_AXIS = 14.1012
+J6_NUT, J6_NUT_BORE = (-5.7, -3.7), 5.29
+
+
+def board_location():
+    """Takes the KiCad board STEP to the housing frame."""
+    return cq.Location(cq.Vector(BOARD_DX, 0, BOARD_Z))
+
+
 # X across the case, Y up the hoop, Z towards the lid. PCB underside
 # and GPS lower edge both face -Z. The bottom of the socket is horizontal.
 GPS_X=-5.65
@@ -190,7 +206,7 @@ M3_INSERT, SEAT_BORE = 5.0, 4.4
 def build(gap=GROOVE, *, seats=True):
     # y points up the hoop. z=0 is the inside of the floor. All dimensions in mm.
     top,back=26+DEPTH,-2
-    axis=14.1012
+    axis=M12_AXIS
     def level(y):return LID_JOINT
     def plane(delta=0):
         return cq.Workplane("YZ",origin=(-40,0,0)).polyline([(-10,-10),(105,-10),(105,level(105)+delta),(-10,level(-10)+delta)]).close().extrude(85)
