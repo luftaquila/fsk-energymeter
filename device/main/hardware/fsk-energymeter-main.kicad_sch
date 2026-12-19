@@ -939,7 +939,7 @@
 				)
 			)
 			(property "Description" "Unpolarized capacitor, small symbol"
-				(at 0 0 0)
+				(at 0 -10.16 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
@@ -989,7 +989,7 @@
 						(xy -1.524 -0.508) (xy 1.524 -0.508)
 					)
 					(stroke
-						(width 0.3302)
+						(width 0.3048)
 						(type default)
 					)
 					(fill
@@ -11430,16 +11430,6 @@
 		)
 		(uuid "2501762d-4f7a-4c9c-99df-8a16f61d710d")
 	)
-	(label "VBUS"
-		(at 31.75 191.77 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "260a7ecf-b44b-4d10-83f3-69b7d5093f15")
-	)
 	(label "SD_D2"
 		(at 205.74 182.88 0)
 		(effects
@@ -11489,16 +11479,6 @@
 			(justify left bottom)
 		)
 		(uuid "3a80c285-553c-44c9-ac5a-9700d8317c95")
-	)
-	(label "VBUS_FS"
-		(at 31.75 201.93 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "421031a4-969f-4fbc-ab58-7953318bbe37")
 	)
 	(label "USB_VBUS_SENSE"
 		(at 205.74 165.1 0)
@@ -11639,16 +11619,6 @@
 			(justify left bottom)
 		)
 		(uuid "83865512-2b34-4d03-b338-4c6add80bfe3")
-	)
-	(label "LV"
-		(at 31.75 181.61 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "85b9f7b6-3e67-4dff-813a-580878817095")
 	)
 	(label "SD_CMD"
 		(at 334.01 90.17 0)
@@ -29136,6 +29106,237 @@
 			(project "fsk-energymeter-main"
 				(path "/d998d83a-ea64-4ffa-a605-83cf1fb692cd"
 					(reference "#PWR1139")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VDC")
+		(at 31.75 181.61 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8a03487e-760a-40dd-8efc-22cb156d25e5")
+		(property "Reference" "#PWR1172"
+			(at 31.75 181.61 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "LV"
+			(at 27.94 181.61 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 31.75 181.61 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 31.75 181.61 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 31.75 181.61 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "75de5bda-484d-4a16-887a-7c939a4f934f")
+		)
+		(instances
+			(project "fsk-energymeter-main"
+				(path "/d998d83a-ea64-4ffa-a605-83cf1fb692cd"
+					(reference "#PWR1172")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VBUS")
+		(at 31.75 191.77 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d36171f9-e78b-4196-a0e8-011280d0e8c1")
+		(property "Reference" "#PWR1173"
+			(at 31.75 191.77 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VBUS"
+			(at 27.94 191.77 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 31.75 191.77 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 31.75 191.77 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 31.75 191.77 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b7a22e1a-edcc-45aa-8aa4-5ad226e998a3")
+		)
+		(instances
+			(project "fsk-energymeter-main"
+				(path "/d998d83a-ea64-4ffa-a605-83cf1fb692cd"
+					(reference "#PWR1173")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VBUS")
+		(at 31.75 201.93 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9d3f8021-d174-497f-b31c-03c1ea7d3860")
+		(property "Reference" "#PWR1174"
+			(at 31.75 201.93 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VBUS_FS"
+			(at 27.94 201.93 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 31.75 201.93 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 31.75 201.93 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 31.75 201.93 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "16fdb75e-b92d-4ecb-8e0d-537f19729504")
+		)
+		(instances
+			(project "fsk-energymeter-main"
+				(path "/d998d83a-ea64-4ffa-a605-83cf1fb692cd"
+					(reference "#PWR1174")
 					(unit 1)
 				)
 			)
