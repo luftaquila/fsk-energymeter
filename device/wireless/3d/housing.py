@@ -276,7 +276,8 @@ def build(gap=GROOVE, *, seats=True):
     z=16.1
     def ring(start,end,rad):return tube(x,z,start,end,rad)
     def D(start,end,rad,flat):return ring(start,end,rad).intersect(box(x-10,x-rad+flat,start-.1,end+.1,z-10,z+10))
-    base=base.cut(D(53.45,57.55,3.25,6.00))
+    # Round hole at the drawing's minimum 6.50. The flat on the thread is not keyed.
+    base=base.cut(ring(53.45,57.55,3.25))
     def hexagon(af,start,end):
         return cq.Workplane("XZ",origin=(x,end,z)).polygon(6,af/math.cos(math.pi/6)).extrude(end-start).rotate((x,start,z),(x,end,z),90)
     smabody=hexagon(11,50.1,53.5).union(D(53.5,66.5,3.175,5.85)).cut(ring(50.0,50.3,.65))
