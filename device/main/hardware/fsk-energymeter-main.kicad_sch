@@ -13382,7 +13382,7 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
@@ -14372,7 +14372,7 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
@@ -14441,7 +14441,7 @@
 				)
 			)
 		)
-		(property "LCSC" "N/A - catalog C234187 is reference only"
+		(property "LCSC" "C234187"
 			(at 264.16 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -22977,7 +22977,7 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
@@ -23046,7 +23046,7 @@
 				)
 			)
 		)
-		(property "LCSC" "N/A - catalog C240831 is reference only"
+		(property "LCSC" "C240831"
 			(at 294.64 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -28280,7 +28280,7 @@
 				)
 			)
 		)
-		(property "LCSC" "N/A - external procurement"
+		(property "LCSC" "C55371224"
 			(at 190.5 170.18 0)
 			(hide yes)
 			(show_name no)
