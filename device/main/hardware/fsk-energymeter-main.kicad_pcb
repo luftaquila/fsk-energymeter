@@ -6162,7 +6162,7 @@
 				)
 			)
 		)
-		(property "Function" "Shunt above PCB on component side; sense pins soldered into 1.8mm round plated holes at 3.429mm pitch. Ohmite alternative has a different footprint. Main current stays in shunt/busbars."
+		(property "Function" "Shunt above PCB on component side; sense pins soldered into 1.8mm round plated holes at 3.429mm pitch. Main current stays in shunt/busbars."
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -6215,18 +6215,6 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "c77e1e01-2d83-4bae-a5c9-1394938c7c0b")
-			(effects
-				(font
-					(size 1.27 1.27)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Alternate Footprint" "fsk-energymeter-main:Kelvin_SH8536F1K0APEP_3Pin_P13.2mm"
-			(at 0 0 90)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "bf927278-0dd3-48eb-b1a8-1ba4ab26b6c7")
 			(effects
 				(font
 					(size 1.27 1.27)
