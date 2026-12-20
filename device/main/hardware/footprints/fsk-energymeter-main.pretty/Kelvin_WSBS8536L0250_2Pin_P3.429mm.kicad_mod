@@ -6,7 +6,7 @@
  (fp_text user "SHUNT ABOVE PCB - NO POWER CURRENT IN PCB" (at 0 20) (layer "Dwgs.User") (effects (font (size 1 1) (thickness .12))))
  (fp_rect (start -3.7145 -2) (end 3.7145 2) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
  (pad "1" thru_hole circle (at 1.7145 0) (size 2.8 2.8) (drill 1.8) (layers "*.Cu" "*.Mask"))
- (pad "2" thru_hole circle (at -1.7145 0) (size 2.8 2.8) (drill 1.8) (layers "*.Cu" "*.Mask"))
+ (pad "2" thru_hole circle (at -1.7145 0) (size 2.8 2.8) (drill 1.8) (layers "*.Cu" "*.Mask") (zone_connect 0))
  (fp_text user "INV+" (at 1.7145 3) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness .12))))
  (fp_text user "BAT-" (at -1.7145 -3) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness .12))))
 	(model "${KIPRJMOD}/libraries/parts.3dshapes/WSBS8536L0250.step"
