@@ -6167,6 +6167,16 @@
 	)
 	(wire
 		(pts
+			(xy 113.03 161.29) (xy 113.03 162.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7d0c3b0e-5f0a-4c1d-9c55-2a6b1f6e8d31")
+	)
+	(wire
+		(pts
 			(xy 173.99 194.31) (xy 175.26 194.31)
 		)
 		(stroke
@@ -7707,16 +7717,6 @@
 	)
 	(wire
 		(pts
-			(xy 100.33 154.94) (xy 104.14 154.94)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "cf6aca02-b150-545c-a5bb-298c76b40649")
-	)
-	(wire
-		(pts
 			(xy 166.37 161.29) (xy 166.37 162.56)
 		)
 		(stroke
@@ -9222,7 +9222,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Polarized_Small")
-		(at 113.03 158.75 0)
+		(at 113.03 165.1 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9232,7 +9232,7 @@
 		(dnp no)
 		(uuid "074bd580-15fc-55b0-9b10-d60ca7408174")
 		(property "Reference" "C34"
-			(at 116.84 157.48 0)
+			(at 116.84 163.83 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9243,7 +9243,7 @@
 			)
 		)
 		(property "Value" "330mF 5.5V"
-			(at 116.84 160.02 0)
+			(at 116.84 166.37 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9254,7 +9254,7 @@
 			)
 		)
 		(property "Footprint" "fsk-energymeter-wireless:Eaton_KR_5R5V_D11.5_P5.00"
-			(at 113.03 158.75 0)
+			(at 113.03 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9265,7 +9265,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.eaton.com/content/dam/eaton/products/electronic-components/resources/data-sheet/eaton-kr-supercapacitors-coin-cells-data-sheet.pdf"
-			(at 113.03 158.75 0)
+			(at 113.03 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9276,7 +9276,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 113.03 158.75 0)
+			(at 113.03 165.1 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9286,7 +9286,7 @@
 			)
 		)
 		(property "MPN" "KR-5R5V334-R"
-			(at 113.03 158.75 0)
+			(at 113.03 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9298,7 +9298,7 @@
 			)
 		)
 		(property "LCSC" "N/A"
-			(at 113.03 158.75 0)
+			(at 113.03 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9309,7 +9309,7 @@
 			)
 		)
 		(property "Manufacturer" "Eaton"
-			(at 113.03 158.75 0)
+			(at 113.03 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9321,7 +9321,7 @@
 			)
 		)
 		(property "Alternate" "KR-5R5V474-R"
-			(at 113.03 158.75 0)
+			(at 113.03 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11321,7 +11321,7 @@
 	)
 	(symbol
 		(lib_id "power:+3.3V")
-		(at 95.25 154.94 90)
+		(at 104.14 154.94 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -11331,7 +11331,7 @@
 		(dnp no)
 		(uuid "46cf0921-4a8b-5da7-b785-ab682b71bbcc")
 		(property "Reference" "#PWR0011"
-			(at 95.25 154.94 0)
+			(at 104.14 154.94 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11342,7 +11342,7 @@
 			)
 		)
 		(property "Value" "3V3_GNSS"
-			(at 91.44 154.94 90)
+			(at 100.33 154.94 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11353,7 +11353,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 95.25 154.94 0)
+			(at 104.14 154.94 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11364,7 +11364,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 95.25 154.94 0)
+			(at 104.14 154.94 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11375,7 +11375,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 95.25 154.94 0)
+			(at 104.14 154.94 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17513,7 +17513,7 @@
 	)
 	(symbol
 		(lib_id "Device:R_Small_US")
-		(at 97.79 154.94 90)
+		(at 113.03 158.75 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17523,27 +17523,29 @@
 		(dnp no)
 		(uuid "dc7e3214-fc9d-5eea-8fc2-0330967835de")
 		(property "Reference" "R11"
-			(at 97.79 148.59 90)
+			(at 116.205 157.48 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "150R"
-			(at 97.79 151.13 90)
+			(at 116.205 160.02 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 97.79 154.94 0)
+			(at 113.03 158.75 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17554,7 +17556,7 @@
 			)
 		)
 		(property "Datasheet" "https://jlcpcb.com/partdetail/C22808"
-			(at 97.79 154.94 0)
+			(at 113.03 158.75 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17565,7 +17567,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 97.79 154.94 0)
+			(at 113.03 158.75 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17575,7 +17577,7 @@
 			)
 		)
 		(property "MPN" "0603WAF1500T5E"
-			(at 97.79 154.94 0)
+			(at 113.03 158.75 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17586,7 +17588,7 @@
 			)
 		)
 		(property "LCSC" "C22808"
-			(at 97.79 154.94 0)
+			(at 113.03 158.75 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17597,7 +17599,7 @@
 			)
 		)
 		(property "Manufacturer" "UNI-ROYAL(Uniroyal Elec)"
-			(at 97.79 154.94 0)
+			(at 113.03 158.75 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17816,7 +17818,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 113.03 161.29 0)
+		(at 113.03 167.64 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17826,7 +17828,7 @@
 		(dnp no)
 		(uuid "e0248d92-9e0d-5195-9160-817ec69c2e7e")
 		(property "Reference" "#PWR0012"
-			(at 113.03 161.29 0)
+			(at 113.03 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17837,7 +17839,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 113.03 165.735 0)
+			(at 113.03 172.085 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17848,7 +17850,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 113.03 161.29 0)
+			(at 113.03 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17859,7 +17861,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 113.03 161.29 0)
+			(at 113.03 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17870,7 +17872,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 113.03 161.29 0)
+			(at 113.03 167.64 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
