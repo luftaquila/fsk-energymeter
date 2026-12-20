@@ -16595,7 +16595,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 300.99 100.33 90)
+		(at 306.07 100.33 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -16605,7 +16605,7 @@
 		(dnp no)
 		(uuid "500f4539-cef8-401c-8b17-457c5c9c8b35")
 		(property "Reference" "#PWR1137"
-			(at 300.99 100.33 0)
+			(at 306.07 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16616,7 +16616,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 305.435 100.33 90)
+			(at 310.515 100.33 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16627,7 +16627,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 300.99 100.33 0)
+			(at 306.07 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16638,7 +16638,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 300.99 100.33 0)
+			(at 306.07 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16649,7 +16649,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 300.99 100.33 0)
+			(at 306.07 100.33 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18211,7 +18211,7 @@
 	)
 	(symbol
 		(lib_id "Device:Battery_Cell")
-		(at 298.45 100.33 90)
+		(at 303.53 100.33 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -18221,7 +18221,7 @@
 		(dnp no)
 		(uuid "5f876590-e078-4a57-ba8e-45641c3ff03f")
 		(property "Reference" "BT1"
-			(at 298.45 92.71 90)
+			(at 303.53 92.71 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18231,7 +18231,7 @@
 			)
 		)
 		(property "Value" "CR927"
-			(at 298.45 95.25 90)
+			(at 303.53 95.25 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18241,7 +18241,7 @@
 			)
 		)
 		(property "Footprint" "fsk-energymeter-main:MYOUNG_MY-927-01_CR927"
-			(at 298.45 100.33 90)
+			(at 303.53 100.33 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18252,7 +18252,7 @@
 			)
 		)
 		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/dc8f4529cd5ed387073bf8b0be75d16e.pdf?productCode=C964850"
-			(at 298.45 100.33 90)
+			(at 303.53 100.33 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18263,7 +18263,7 @@
 			)
 		)
 		(property "Description" "MYOUNG CR927 positive clip; BAT- contacts the exposed top GND land"
-			(at 298.45 100.33 90)
+			(at 303.53 100.33 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18274,7 +18274,7 @@
 			)
 		)
 		(property "MPN" "MY-927-01"
-			(at 298.45 100.33 90)
+			(at 303.53 100.33 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18285,7 +18285,7 @@
 			)
 		)
 		(property "LCSC" "C964850"
-			(at 298.45 100.33 90)
+			(at 303.53 100.33 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18296,7 +18296,7 @@
 			)
 		)
 		(property "JLC Class" "Extended"
-			(at 298.45 100.33 90)
+			(at 303.53 100.33 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18307,7 +18307,7 @@
 			)
 		)
 		(property "Selection" "Selected"
-			(at 298.45 100.33 90)
+			(at 303.53 100.33 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18318,7 +18318,7 @@
 			)
 		)
 		(property "Procurement" "Through-hole clip; separately sourced CR927 primary cell installed after soldering"
-			(at 298.45 100.33 90)
+			(at 303.53 100.33 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18329,7 +18329,7 @@
 			)
 		)
 		(property "Electrical Value" "CR927 primary cell, MY-927-01 holder"
-			(at 298.45 100.33 90)
+			(at 303.53 100.33 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25680,6 +25680,151 @@
 			(project "fsk-energymeter-main"
 				(path "/d998d83a-ea64-4ffa-a605-83cf1fb692cd"
 					(reference "R20")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_Small_US")
+		(at 295.91 100.33 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0aa0ecbb-6fe3-4775-9306-f412dad46189")
+		(property "Reference" "R31"
+			(at 295.91 92.71 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1.5k"
+			(at 295.91 95.25 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 295.91 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 295.91 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 295.91 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0603WAF1501T5E"
+			(at 295.91 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C22843"
+			(at 295.91 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLC Class" "Basic"
+			(at 295.91 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Selection" "Selected"
+			(at 295.91 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "New part" "Yes"
+			(at 295.91 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Electrical Value" "1.5k"
+			(at 295.91 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "94791628-7094-4872-93be-08dd85f1eec9")
+		)
+		(pin "2"
+			(uuid "99ef0d73-5c6d-4bfc-9f6f-6e5c3fc127fc")
+		)
+		(instances
+			(project "fsk-energymeter-main"
+				(path "/d998d83a-ea64-4ffa-a605-83cf1fb692cd"
+					(reference "R31")
 					(unit 1)
 				)
 			)
