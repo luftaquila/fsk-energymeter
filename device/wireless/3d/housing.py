@@ -137,7 +137,8 @@ SMA_CUT_DIAMETER = 6.70
 HOOP_X=BOARD_DX  # M12 and roll-hoop axes share one X datum
 DEPTH=8
 LONGER=-37.0
-LID_JOINT = 22.85 + DEPTH
+# The mating face is 32.80 above the bed with FACE down, a whole number of 0.2 mm layers.
+LID_JOINT = 22.80 + DEPTH
 LID_SEAT = 2.0          # Material between the mating face and the bolt bearing surface.
 LID_HEAD = 2.0
 LID_RECESS = .20         # Makes LID_TOP - LID_JOINT 4.20, a whole number of 0.2 mm layers.
@@ -148,7 +149,7 @@ M2_BORE = 3.1
 PCB_POST_D = M2_BORE + 2*1.3
 # Lid insert bores reach insert length + 1 below the insert top (LID_JOINT - .10), rounded
 # down to a 0.2 mm layer with FACE on the bed: 28.6 above the bed.
-LID_BORE_FLOOR = LID_JOINT - .10 - 4.15
+LID_BORE_FLOOR = LID_JOINT - .10 - 4.10
 # The rim bosses keep full radius this far below the joint, so the cone under them still
 # leaves the 1.3 wall at LID_BORE_FLOOR.
 RIM_DROP = 2.0

@@ -74,10 +74,11 @@ FIXED = [(LEFT_COLUMN, y) for y in (FRONT_ROW, (FRONT + REAR) / 2, REAR_ROW)] + 
 M3_POST_D, M3_CLEARANCE = 8.0, 3.6
 # M3 socket head cap screws.
 HEAD_D, HEAD_H = 5.50, 3.00
-BORE_DIA, BORE_DEPTH = 6.30, 3.30
+# The bore depth is a whole number of 0.2 mm layers with the outer face on the bed.
+BORE_DIA, BORE_DEPTH = 6.30, 3.40
 HEAD_SEAT = SEAT - BORE_DEPTH
 HEAD_TOP = HEAD_SEAT + HEAD_H
-# Lower the ledges locally so the bore still has 1.90 mm of solid backing.
+# Lower the ledges locally so the bore still has 1.80 mm (nine layers) of solid backing.
 LEDGE = SEAT - 5.20
 # 1.6 mm wall around the 4.4 M3 insert bore (CNC Kitchen).
 LEFT_D, NOSE_D = 8.00, 7.20
@@ -140,6 +141,7 @@ J2_COVER_EDGE = PANEL_END + JOINT_GAP
 # The long leg shares its J2 face with the front web, above and below the PCB.
 DIVIDER_RIGHT = 152.15
 DIVIDER_Z = 2.60
+JAMB_Z = DIVIDER_Z + 0.40
 WEB_END = 85.10
 # Centre on the locking ramp, not the asymmetric outside moulding.
 LATCH_X = {"J1": POS["J1"][0] + 2.10, "J2": POS["J2"][0]}
@@ -151,8 +153,8 @@ MOLEX_OPEN_TOP = MOLEX_SHOULDER + 0.50
 # Inserts M3 x 5 x 5 and M4 x 5 x 6 (length x knurl). Bore = knurl - 0.6 (CNC Kitchen).
 M3_KNURL, M3_INSERT, M3_POCKET = 5.0, 5.0, 4.4
 M4_INSERT, M4_POCKET = 5.0, 5.4
-# M3 x 12 under the panel ends this far inside its insert (4.9 of 5 engaged).
-SHORT_END = 0.10
+# M3 x 12 under the panel ends flush with its insert (5 of 5 engaged).
+SHORT_END = 0.00
 USB_WINDOW = (9.54, 3.76)
 USB_RADIUS = 1.80
 USB_OUTER_X, USB_WALL = 188.0, 0.80
@@ -486,8 +488,8 @@ def cover():
     )
     # Full-width centre web and integral J1 jamb. The roof stays solid above H3.
     web = block(J2_RIGHT, J1_LEFT, 78.4, WEB_END, DIVIDER_Z, LIP)
-    # The jamb stops 0.6 mm short of C3 over its full height.
-    jamb = block(J1_RIGHT, 168.3, 78.4, 84.25, 2.6, LIP)
+    # The jamb clears C3 and C12 by 0.6 mm.
+    jamb = block(J1_RIGHT, 168.3, 78.4, 84.25, JAMB_Z, LIP)
     # The bores end above H1 and J3. Continue the divider and USB skirt lower.
     mid = sum(y for _, y in LEDS) / 2
     guide = join(

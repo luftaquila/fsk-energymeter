@@ -132,7 +132,7 @@ def check_fit(parts, hardware, pcba):
             x0, y0, z0, x1, y1, z1 = bounds(bolt)
             x, y = (x0 + x1) / 2, -(y0 + y1) / 2
             assert abs(x1 - x0 - HEAD_D) < 1e-4 and abs(z1 - HEAD_TOP) < 1e-4
-            assert abs(HEAD_SEAT - z0 - length) < 1e-4 and 0.2 < SEAT - z1 < 0.4
+            assert abs(HEAD_SEAT - z0 - length) < 1e-4 and 0.2 < SEAT - z1 < 0.4 + 1e-6
             insert, = [s for s in inserts if math.hypot(s.Center().x-x, s.Center().y+y)<1e-4]
             assert abs(bounds(insert)[5] - top) < 1e-4
             insert_length = top - bounds(insert)[2]
@@ -143,7 +143,7 @@ def check_fit(parts, hardware, pcba):
         for i, (x, y) in enumerate(points):
             name = "outer_tool" if group == "M3_outer" else f"{group}_{i+1}_tool"
             probe(name, pin(x, y, SEAT + 0.001, 65, 7.0), (group,))
-            flat = subtract(pin(x, y, HEAD_SEAT - 1.89, HEAD_SEAT, HEAD_D),
+            flat = subtract(pin(x, y, HEAD_SEAT - 1.79, HEAD_SEAT, HEAD_D),
                             pin(x, y, HEAD_SEAT - 2, HEAD_SEAT + 1, M3_CLEARANCE))
             assert flat.cut(owner).Volume() < 1e-6, name
             assert counterbore(x, y).intersect(owner).Volume() < 1e-6, name
@@ -545,7 +545,7 @@ def check_fit(parts, hardware, pcba):
     assert TAB_BOTTOM - DECK >= 1.20 - 1e-6
     bolt = hardware["M3_lid"]
     tip_gap = min(bolt.distance(s) for s in shunt_parts)
-    assert tip_gap >= 3.70 - 1e-5
+    assert tip_gap >= 3.60 - 1e-5
     report["tab_mm"] = {
         "centre": TAB, "insert_length": TAB_INSERT, "hole_depth": round(LEDGE - TAB_BOTTOM, 4),
         "bottom_thickness": round(TAB_BOTTOM - DECK, 4),
