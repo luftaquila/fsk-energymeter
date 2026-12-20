@@ -49,6 +49,11 @@ BOARD = Path(__file__).resolve().parents[1] / "hardware" / "fsk-energymeter-wire
 ORIGIN = "143.25x124.25mm"
 BOARD_Z = 4.0
 M12_AXIS = 14.1012
+# PETG compensation for the A1 mini. Lift only the opening to add one 0.2 mm
+# layer at the roof. J6 stays on M12_AXIS. Verify the finished opening against
+# MSAS-05PMMR-SF7003 Rev. F (10.60–10.70 across flats, Ø12.20 ±0.10).
+M12_CUT_WIDTH, M12_CUT_DIAMETER, M12_CUT_LIFT = 10.80, 12.40, 0.05
+M12_CUT_AXIS = M12_AXIS + M12_CUT_LIFT
 J6_NUT, J6_NUT_BORE = (-5.7, -3.7), 5.29
 
 
@@ -206,7 +211,6 @@ M3_INSERT, SEAT_BORE = 5.0, 4.4
 def build(gap=GROOVE, *, seats=True):
     # y points up the hoop. z=0 is the inside of the floor. All dimensions in mm.
     top,back=26+DEPTH,-2
-    axis=M12_AXIS
     def level(y):return LID_JOINT
     def plane(delta=0):
         return cq.Workplane("YZ",origin=(-40,0,0)).polyline([(-10,-10),(105,-10),(105,level(105)+delta),(-10,level(-10)+delta)]).close().extrude(85)
@@ -246,8 +250,10 @@ def build(gap=GROOVE, *, seats=True):
             .polyline([(-3.50,5.30),(-3.50,22.58),
                        (inner_front,rim),(.15,rim),(.15,5.30)])
             .close().extrude(17.90))
-    cutout=tube(12.5,axis,-5.6,-3.4,6.1).intersect(box(7.2,17.8,-6,-3,5.7,21.7))
-    base=base.cut(recess).cut(cutout.translate((BOARD_DX-12.50,0,0)))
+    half = M12_CUT_WIDTH / 2
+    cutout = tube(BOARD_DX, M12_CUT_AXIS, -5.6, -3.4, M12_CUT_DIAMETER / 2).intersect(
+        box(BOARD_DX - half, BOARD_DX + half, -6, -3, 5.7, 21.7))
+    base = base.cut(recess).cut(cutout)
     # Front end fully closed. Taper the inner roof 45 degrees under the screw rail.
     h=roof_z(26.1)
     profile=[(WALL_X,0),(26.1,0),(26.1,h),(WALL_X,RAMP_START)]
