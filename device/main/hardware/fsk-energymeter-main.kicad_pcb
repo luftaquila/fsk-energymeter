@@ -2834,7 +2834,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "5.1k"
 			(at 0 1.43 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -2880,7 +2880,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF4701T5E"
+		(property "MPN" "0603WAF5101T5E"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -2892,7 +2892,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23162"
+		(property "LCSC" "C23186"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -2928,7 +2928,7 @@
 				)
 			)
 		)
-		(property "Electrical Value" "4.7k"
+		(property "Electrical Value" "5.1k"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -10154,7 +10154,7 @@
 				)
 			)
 		)
-		(property "Value" "1.1k"
+		(property "Value" "1k"
 			(at 0 1.43 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -10200,7 +10200,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF1101T5E"
+		(property "MPN" "0603WAF1001T5E"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -10212,7 +10212,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22764"
+		(property "LCSC" "C21190"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -10224,7 +10224,7 @@
 				)
 			)
 		)
-		(property "JLC Class" "Preferred"
+		(property "JLC Class" "Basic"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -10248,7 +10248,7 @@
 				)
 			)
 		)
-		(property "Electrical Value" "1.1k"
+		(property "Electrical Value" "1k"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -12206,7 +12206,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "5.1k"
 			(at 0 1.43 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -12252,7 +12252,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF4701T5E"
+		(property "MPN" "0603WAF5101T5E"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -12264,7 +12264,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23162"
+		(property "LCSC" "C23186"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -12300,7 +12300,7 @@
 				)
 			)
 		)
-		(property "Electrical Value" "4.7k"
+		(property "Electrical Value" "5.1k"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -14049,7 +14049,7 @@
 				)
 			)
 		)
-		(property "Value" "1.1k"
+		(property "Value" "1k"
 			(at 0 1.43 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -14095,7 +14095,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF1101T5E"
+		(property "MPN" "0603WAF1001T5E"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -14107,7 +14107,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22764"
+		(property "LCSC" "C21190"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -14119,7 +14119,7 @@
 				)
 			)
 		)
-		(property "JLC Class" "Preferred"
+		(property "JLC Class" "Basic"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -14143,7 +14143,7 @@
 				)
 			)
 		)
-		(property "Electrical Value" "1.1k"
+		(property "Electrical Value" "1k"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

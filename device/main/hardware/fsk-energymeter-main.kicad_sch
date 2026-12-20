@@ -17266,7 +17266,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "5.1k"
 			(at 248.285 105.41 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17310,7 +17310,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF4701T5E"
+		(property "MPN" "0603WAF5101T5E"
 			(at 245.11 104.14 0)
 			(hide yes)
 			(show_name no)
@@ -17321,7 +17321,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23162"
+		(property "LCSC" "C23186"
 			(at 245.11 104.14 0)
 			(hide yes)
 			(show_name no)
@@ -17354,7 +17354,7 @@
 				)
 			)
 		)
-		(property "Electrical Value" "4.7k"
+		(property "Electrical Value" "5.1k"
 			(at 245.11 104.14 0)
 			(hide yes)
 			(show_name no)
@@ -22817,7 +22817,7 @@
 				)
 			)
 		)
-		(property "Value" "1.1k"
+		(property "Value" "1k"
 			(at 40.64 118.11 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22860,7 +22860,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF1101T5E"
+		(property "MPN" "0603WAF1001T5E"
 			(at 40.64 121.92 90)
 			(hide yes)
 			(show_name no)
@@ -22871,7 +22871,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22764"
+		(property "LCSC" "C21190"
 			(at 40.64 121.92 90)
 			(hide yes)
 			(show_name no)
@@ -22882,7 +22882,7 @@
 				)
 			)
 		)
-		(property "JLC Class" "Preferred"
+		(property "JLC Class" "Basic"
 			(at 40.64 121.92 90)
 			(hide yes)
 			(show_name no)
@@ -22904,7 +22904,7 @@
 				)
 			)
 		)
-		(property "Electrical Value" "1.1k"
+		(property "Electrical Value" "1k"
 			(at 40.64 121.92 90)
 			(hide yes)
 			(show_name no)
@@ -24262,7 +24262,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "5.1k"
 			(at 258.445 105.41 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24306,7 +24306,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF4701T5E"
+		(property "MPN" "0603WAF5101T5E"
 			(at 255.27 104.14 0)
 			(hide yes)
 			(show_name no)
@@ -24317,7 +24317,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23162"
+		(property "LCSC" "C23186"
 			(at 255.27 104.14 0)
 			(hide yes)
 			(show_name no)
@@ -24350,7 +24350,7 @@
 				)
 			)
 		)
-		(property "Electrical Value" "4.7k"
+		(property "Electrical Value" "5.1k"
 			(at 255.27 104.14 0)
 			(hide yes)
 			(show_name no)
@@ -28605,7 +28605,7 @@
 				)
 			)
 		)
-		(property "Value" "1.1k"
+		(property "Value" "1k"
 			(at 40.64 135.89 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28648,7 +28648,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF1101T5E"
+		(property "MPN" "0603WAF1001T5E"
 			(at 40.64 129.54 90)
 			(hide yes)
 			(show_name no)
@@ -28659,7 +28659,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22764"
+		(property "LCSC" "C21190"
 			(at 40.64 129.54 90)
 			(hide yes)
 			(show_name no)
@@ -28670,7 +28670,7 @@
 				)
 			)
 		)
-		(property "JLC Class" "Preferred"
+		(property "JLC Class" "Basic"
 			(at 40.64 129.54 90)
 			(hide yes)
 			(show_name no)
@@ -28692,7 +28692,7 @@
 				)
 			)
 		)
-		(property "Electrical Value" "1.1k"
+		(property "Electrical Value" "1k"
 			(at 40.64 129.54 90)
 			(hide yes)
 			(show_name no)
