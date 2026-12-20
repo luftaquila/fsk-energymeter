@@ -1908,6 +1908,328 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Device:Thermistor_NTC_US"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "TH"
+				(at -4.445 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Thermistor_NTC_US"
+				(at 3.175 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Temperature dependent resistor, negative temperature coefficient, US symbol"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "thermistor NTC resistor sensor RTD"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_* RV_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Thermistor_NTC_US_0_1"
+				(arc
+					(start -3.175 2.413)
+					(mid -3.0506 2.3165)
+					(end -3.048 2.159)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -3.048 2.794)
+					(mid -2.9736 2.9736)
+					(end -2.794 3.048)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -2.794 3.048)
+					(mid -2.6144 2.9736)
+					(end -2.54 2.794)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -2.794 2.54)
+					(mid -2.9736 2.6144)
+					(end -3.048 2.794)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -2.794 1.905)
+					(mid -2.9736 1.9794)
+					(end -3.048 2.159)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -2.54 2.159)
+					(mid -2.6144 1.9794)
+					(end -2.794 1.905)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -2.159 2.794)
+					(mid -2.434 2.5608)
+					(end -2.794 2.54)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.54 2.159) (xy -2.54 2.794)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.54 -3.683) (xy -2.54 -1.397) (xy -2.794 -2.159) (xy -2.286 -2.159) (xy -2.54 -1.397) (xy -2.54 -1.651)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 2.54) (xy -1.778 1.524) (xy 1.778 -1.524) (xy 1.778 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 -1.397) (xy -1.778 -3.683) (xy -2.032 -2.921) (xy -1.524 -2.921) (xy -1.778 -3.683)
+						(xy -1.778 -3.429)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.286) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.286) (xy 1.016 1.905) (xy 0 1.524) (xy -1.016 1.143) (xy 0 0.762)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0.762) (xy 1.016 0.381) (xy 0 0) (xy -1.016 -0.381) (xy 0 -0.762)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 -0.762) (xy 1.016 -1.143) (xy 0 -1.524) (xy -1.016 -1.905) (xy 0 -2.286)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 -2.286) (xy 0 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Thermistor_NTC_US_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Diode:BAT54C"
 			(pin_names
 				(offset 1.016)
@@ -3193,7 +3515,7 @@
 					)
 				)
 				(pin input line
-					(at -17.78 5.08 0)
+					(at -2.54 -22.86 90)
 					(length 2.54)
 					(name "AIN1N"
 						(effects
@@ -3211,7 +3533,7 @@
 					)
 				)
 				(pin input line
-					(at -17.78 7.62 0)
+					(at -17.78 17.78 0)
 					(length 2.54)
 					(name "AIN1P"
 						(effects
@@ -3265,7 +3587,7 @@
 					)
 				)
 				(pin input line
-					(at -17.78 0 0)
+					(at 0 -22.86 90)
 					(length 2.54)
 					(name "AIN3N"
 						(effects
@@ -3283,7 +3605,7 @@
 					)
 				)
 				(pin input line
-					(at -17.78 2.54 0)
+					(at -17.78 -17.78 0)
 					(length 2.54)
 					(name "AIN3P"
 						(effects
@@ -8171,12 +8493,6 @@
 		(uuid "5b1bcfeb-28fa-45f1-9d89-e208ccac835a")
 	)
 	(junction
-		(at 50.8 111.76)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "5bd92cf4-a57a-43be-a8c5-29f2fd63b36a")
-	)
-	(junction
 		(at 360.68 58.42)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -8237,7 +8553,7 @@
 		(uuid "743d17d5-a72f-48ef-9e8b-fb8564e52cb8")
 	)
 	(junction
-		(at 77.47 77.47)
+		(at 88.9 82.55)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "7a01220a-7bf5-46b9-a4e7-4652f2303c8c")
@@ -8301,12 +8617,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "a3fc5bdd-8c9b-432f-9b40-06ed2b22955d")
-	)
-	(junction
-		(at 50.8 106.68)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "b13a4183-4d6f-4531-91df-f36d3af2fd99")
 	)
 	(junction
 		(at 67.31 227.33)
@@ -8381,13 +8691,7 @@
 		(uuid "cbf9dfb4-5b0f-4117-aa66-d3b1085be219")
 	)
 	(junction
-		(at 50.8 109.22)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "d000d429-a203-4295-8941-6f5cb5e360f1")
-	)
-	(junction
-		(at 69.85 72.39)
+		(at 81.28 77.47)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "d324e1c3-68a0-4c96-bb20-a343af021576")
@@ -8475,6 +8779,36 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "fb07f0ed-64bb-485f-bbb6-a33aa7366bfa")
+	)
+	(junction
+		(at 53.34 67.31)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "38b035a9-49c1-49ed-8d31-8e848d480b85")
+	)
+	(junction
+		(at 58.42 67.31)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "974ba739-4732-4d71-bb59-28433d7824e6")
+	)
+	(junction
+		(at 58.42 74.93)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a4085979-846b-46b5-a1f3-f4349536abec")
+	)
+	(junction
+		(at 40.64 139.7)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c79dbdf5-52e4-4c20-893d-97d6fb6bec71")
+	)
+	(junction
+		(at 50.8 139.7)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "e2c8064a-7db6-4ec6-9cb0-7652ecc5e0b9")
 	)
 	(no_connect
 		(at 124.46 119.38)
@@ -8719,16 +9053,6 @@
 			(type default)
 		)
 		(uuid "091860bc-bd7b-469a-98ef-c3c3567404c2")
-	)
-	(wire
-		(pts
-			(xy 50.8 109.22) (xy 53.34 109.22)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "09a68e71-e7e2-4360-adf6-e669dded4c08")
 	)
 	(wire
 		(pts
@@ -9242,7 +9566,7 @@
 	)
 	(wire
 		(pts
-			(xy 69.85 72.39) (xy 71.12 72.39)
+			(xy 81.28 77.47) (xy 82.55 77.47)
 		)
 		(stroke
 			(width 0)
@@ -9452,7 +9776,7 @@
 	)
 	(wire
 		(pts
-			(xy 76.2 77.47) (xy 77.47 77.47)
+			(xy 87.63 82.55) (xy 88.9 82.55)
 		)
 		(stroke
 			(width 0)
@@ -9592,16 +9916,6 @@
 	)
 	(wire
 		(pts
-			(xy 50.8 111.76) (xy 53.34 111.76)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "609ab2c4-d45e-46ae-9201-c6afed6ce314")
-	)
-	(wire
-		(pts
 			(xy 132.08 82.55) (xy 132.08 83.82)
 		)
 		(stroke
@@ -9609,16 +9923,6 @@
 			(type default)
 		)
 		(uuid "619b21b4-0969-41bc-b844-348013720c11")
-	)
-	(wire
-		(pts
-			(xy 66.04 137.16) (xy 73.66 137.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6243430e-7b61-486d-bbb8-8cc1359316cb")
 	)
 	(wire
 		(pts
@@ -9822,7 +10126,7 @@
 	)
 	(wire
 		(pts
-			(xy 69.85 72.39) (xy 69.85 77.47)
+			(xy 81.28 77.47) (xy 81.28 82.55)
 		)
 		(stroke
 			(width 0)
@@ -9859,16 +10163,6 @@
 			(type default)
 		)
 		(uuid "73a9c638-1283-4735-9c62-31a8a44406bd")
-	)
-	(wire
-		(pts
-			(xy 50.8 106.68) (xy 53.34 106.68)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "73db3191-f6bf-4bbf-8ad7-76a94275fef2")
 	)
 	(wire
 		(pts
@@ -9962,7 +10256,7 @@
 	)
 	(wire
 		(pts
-			(xy 76.2 72.39) (xy 77.47 72.39)
+			(xy 87.63 77.47) (xy 88.9 77.47)
 		)
 		(stroke
 			(width 0)
@@ -9992,7 +10286,7 @@
 	)
 	(wire
 		(pts
-			(xy 68.58 72.39) (xy 69.85 72.39)
+			(xy 80.01 77.47) (xy 81.28 77.47)
 		)
 		(stroke
 			(width 0)
@@ -10882,7 +11176,7 @@
 	)
 	(wire
 		(pts
-			(xy 69.85 77.47) (xy 71.12 77.47)
+			(xy 81.28 82.55) (xy 82.55 82.55)
 		)
 		(stroke
 			(width 0)
@@ -11142,7 +11436,7 @@
 	)
 	(wire
 		(pts
-			(xy 77.47 72.39) (xy 77.47 77.47)
+			(xy 88.9 77.47) (xy 88.9 82.55)
 		)
 		(stroke
 			(width 0)
@@ -11212,7 +11506,7 @@
 	)
 	(wire
 		(pts
-			(xy 77.47 77.47) (xy 77.47 78.74)
+			(xy 88.9 82.55) (xy 88.9 83.82)
 		)
 		(stroke
 			(width 0)
@@ -11249,26 +11543,6 @@
 			(type default)
 		)
 		(uuid "f8d5bc7c-0994-4359-b704-0ba1ed299c3e")
-	)
-	(wire
-		(pts
-			(xy 50.8 106.68) (xy 50.8 114.3)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f9676592-4d15-4f92-93ca-79ea91534b42")
-	)
-	(wire
-		(pts
-			(xy 50.8 114.3) (xy 53.34 114.3)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "fa47e37d-5e82-414c-b070-3c960c50fa07")
 	)
 	(polyline
 		(pts
@@ -11319,6 +11593,216 @@
 			(type default)
 		)
 		(uuid "ffb8abac-5f3a-4621-9380-5f90b451b52f")
+	)
+	(wire
+		(pts
+			(xy 66.04 137.16) (xy 68.58 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "874635ef-ee27-4211-a7ad-5910506376a8")
+	)
+	(wire
+		(pts
+			(xy 68.58 137.16) (xy 71.12 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "87d2e0ee-c383-40bd-9f92-27fc45829d4b")
+	)
+	(wire
+		(pts
+			(xy 71.12 137.16) (xy 73.66 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a1fad807-2d61-41a7-8ee8-c6b58b184190")
+	)
+	(wire
+		(pts
+			(xy 43.18 67.31) (xy 45.72 67.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5888e53b-9543-406e-a182-d61910b6ba9e")
+	)
+	(wire
+		(pts
+			(xy 50.8 67.31) (xy 53.34 67.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "50e5c51f-ccb0-4545-8f16-2d31c47d7d87")
+	)
+	(wire
+		(pts
+			(xy 53.34 67.31) (xy 58.42 67.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c769211f-bca0-46b4-af1b-e2b9dea4929a")
+	)
+	(wire
+		(pts
+			(xy 58.42 67.31) (xy 68.58 67.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "86dccd57-ee69-482c-84ed-0ff93250b8eb")
+	)
+	(wire
+		(pts
+			(xy 53.34 67.31) (xy 53.34 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f1b33233-f69f-4175-8a93-5a7cc59f951d")
+	)
+	(wire
+		(pts
+			(xy 58.42 67.31) (xy 58.42 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "96eaa59f-365c-44d9-b65a-117edff08f78")
+	)
+	(wire
+		(pts
+			(xy 58.42 73.66) (xy 58.42 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "149014a2-468f-4d2f-9322-c67a82c157cb")
+	)
+	(wire
+		(pts
+			(xy 68.58 67.31) (xy 68.58 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3e9d99fb-8f7f-4cf4-8949-86046daa10d3")
+	)
+	(wire
+		(pts
+			(xy 68.58 73.66) (xy 68.58 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3ba5ee5e-d045-49c6-b2d3-65ef9b65fd54")
+	)
+	(wire
+		(pts
+			(xy 58.42 74.93) (xy 68.58 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1c70249a-55cb-4c8b-a9cd-fd267d5e3943")
+	)
+	(wire
+		(pts
+			(xy 27.94 139.7) (xy 31.75 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c7e986d3-5d01-40d0-a338-2f5eb0247b4f")
+	)
+	(wire
+		(pts
+			(xy 36.83 139.7) (xy 40.64 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7b4f6855-4a02-44f3-aa17-789e1d680f03")
+	)
+	(wire
+		(pts
+			(xy 40.64 139.7) (xy 50.8 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "468dc5f2-9176-4ae6-bad9-c8f606f24f06")
+	)
+	(wire
+		(pts
+			(xy 50.8 139.7) (xy 50.8 140.97)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9307b556-cb0c-460f-b47e-dc183ce58579")
+	)
+	(wire
+		(pts
+			(xy 50.8 146.05) (xy 50.8 147.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0a8ca185-fcf6-423d-a657-7750d11b9c0c")
+	)
+	(wire
+		(pts
+			(xy 40.64 147.32) (xy 50.8 147.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "27213532-6ea5-424f-b63f-b5e46a8f2b05")
+	)
+	(wire
+		(pts
+			(xy 50.8 139.7) (xy 50.8 132.08)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "58c92304-0739-4c52-b66c-3f2a350f9f67")
+	)
+	(wire
+		(pts
+			(xy 50.8 132.08) (xy 53.34 132.08)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "77847412-c37d-4bac-9553-b9943da41e8e")
 	)
 	(label "USB_HS_DP"
 		(at 344.17 173.99 0)
@@ -12905,7 +13389,7 @@
 	)
 	(symbol
 		(lib_id "power:VD")
-		(at 68.58 72.39 90)
+		(at 80.01 77.47 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -12915,7 +13399,7 @@
 		(dnp no)
 		(uuid "12c9077d-7a8b-45a5-8504-5000be7d39a3")
 		(property "Reference" "#PWR01169"
-			(at 68.58 72.39 0)
+			(at 80.01 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12926,7 +13410,7 @@
 			)
 		)
 		(property "Value" "VISO"
-			(at 64.77 72.39 90)
+			(at 76.2 77.47 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12937,7 +13421,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 68.58 72.39 0)
+			(at 80.01 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12948,7 +13432,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 68.58 72.39 0)
+			(at 80.01 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12959,7 +13443,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 68.58 72.39 0)
+			(at 80.01 77.47 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17872,7 +18356,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 73.66 77.47 270)
+		(at 85.09 82.55 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17882,7 +18366,7 @@
 		(dnp no)
 		(uuid "60725c10-1005-4b36-8c18-0a3036b5991c")
 		(property "Reference" "C17"
-			(at 73.66 81.28 90)
+			(at 85.09 86.36 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17892,7 +18376,7 @@
 			)
 		)
 		(property "Value" "1uF"
-			(at 73.66 83.82 90)
+			(at 85.09 88.9 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17902,7 +18386,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 73.66 77.47 90)
+			(at 85.09 82.55 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17913,7 +18397,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 73.66 77.47 90)
+			(at 85.09 82.55 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17924,7 +18408,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 73.66 77.47 90)
+			(at 85.09 82.55 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17935,7 +18419,7 @@
 			)
 		)
 		(property "MPN" "CL10A105KB8NNNC"
-			(at 73.66 77.47 90)
+			(at 85.09 82.55 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17946,7 +18430,7 @@
 			)
 		)
 		(property "LCSC" "C15849"
-			(at 73.66 77.47 90)
+			(at 85.09 82.55 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17957,7 +18441,7 @@
 			)
 		)
 		(property "JLC Class" "Basic"
-			(at 73.66 77.47 90)
+			(at 85.09 82.55 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17968,7 +18452,7 @@
 			)
 		)
 		(property "Selection" "Selected"
-			(at 73.66 77.47 90)
+			(at 85.09 82.55 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17979,7 +18463,7 @@
 			)
 		)
 		(property "Electrical Value" "1u 50V"
-			(at 73.66 77.47 90)
+			(at 85.09 82.55 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19636,7 +20120,7 @@
 	)
 	(symbol
 		(lib_id "power:GNDPWR")
-		(at 77.47 78.74 0)
+		(at 88.9 83.82 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -19646,7 +20130,7 @@
 		(dnp no)
 		(uuid "78482447-060f-4717-a907-1d78c86b46c0")
 		(property "Reference" "#PWR01116"
-			(at 77.47 78.74 0)
+			(at 88.9 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19657,7 +20141,7 @@
 			)
 		)
 		(property "Value" "HGND"
-			(at 77.47 83.185 0)
+			(at 88.9 88.265 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19668,7 +20152,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 77.47 78.74 0)
+			(at 88.9 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19679,7 +20163,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 77.47 78.74 0)
+			(at 88.9 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19690,7 +20174,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 77.47 78.74 0)
+			(at 88.9 83.82 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -21653,7 +22137,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Small")
-		(at 73.66 72.39 90)
+		(at 85.09 77.47 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -21663,7 +22147,7 @@
 		(dnp no)
 		(uuid "9eb0ad36-be72-4b67-a6b1-b1ec8e110677")
 		(property "Reference" "C16"
-			(at 73.66 66.04 90)
+			(at 85.09 71.12 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -21673,7 +22157,7 @@
 			)
 		)
 		(property "Value" "1uF"
-			(at 73.66 68.58 90)
+			(at 85.09 73.66 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -21683,7 +22167,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 73.66 72.39 90)
+			(at 85.09 77.47 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21694,7 +22178,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 73.66 72.39 90)
+			(at 85.09 77.47 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21705,7 +22189,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 73.66 72.39 90)
+			(at 85.09 77.47 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21716,7 +22200,7 @@
 			)
 		)
 		(property "MPN" "CL10A105KB8NNNC"
-			(at 73.66 72.39 90)
+			(at 85.09 77.47 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21727,7 +22211,7 @@
 			)
 		)
 		(property "LCSC" "C15849"
-			(at 73.66 72.39 90)
+			(at 85.09 77.47 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21738,7 +22222,7 @@
 			)
 		)
 		(property "JLC Class" "Basic"
-			(at 73.66 72.39 90)
+			(at 85.09 77.47 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21749,7 +22233,7 @@
 			)
 		)
 		(property "Selection" "Selected"
-			(at 73.66 72.39 90)
+			(at 85.09 77.47 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21760,7 +22244,7 @@
 			)
 		)
 		(property "Electrical Value" "1u 50V"
-			(at 73.66 72.39 90)
+			(at 85.09 77.47 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29337,6 +29821,1124 @@
 			(project "fsk-energymeter-main"
 				(path "/d998d83a-ea64-4ffa-a605-83cf1fb692cd"
 					(reference "#PWR1174")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VD")
+		(at 43.18 67.31 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d342579c-508c-44e7-9d63-83cc86cea7a7")
+		(property "Reference" "#PWR01172"
+			(at 43.18 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VISO"
+			(at 43.18 63.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 43.18 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 43.18 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 43.18 67.31 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d347e731-9daf-4c78-88de-17854f1882e2")
+		)
+		(instances
+			(project "fsk-energymeter-main"
+				(path "/d998d83a-ea64-4ffa-a605-83cf1fb692cd"
+					(reference "#PWR01172")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_Small_US")
+		(at 48.26 67.31 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8564b699-bcf1-4f25-8bb7-54d8c1a0a8b0")
+		(property "Reference" "R28"
+			(at 48.26 71.12 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "22k"
+			(at 48.26 73.66 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 48.26 67.31 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 48.26 67.31 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 48.26 67.31 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0603WAF2202T5E"
+			(at 48.26 67.31 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C31850"
+			(at 48.26 67.31 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLC Class" "Basic"
+			(at 48.26 67.31 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Selection" "Selected"
+			(at 48.26 67.31 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Electrical Value" "22k 1%"
+			(at 48.26 67.31 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f4536e42-9b03-439d-92fb-a40935f8b5ac")
+		)
+		(pin "2"
+			(uuid "2723034d-0c05-403c-98a8-f1302804bbb3")
+		)
+		(instances
+			(project "fsk-energymeter-main"
+				(path "/d998d83a-ea64-4ffa-a605-83cf1fb692cd"
+					(reference "R28")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_Small_US")
+		(at 58.42 71.12 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4467f1a9-2f66-4057-944c-a6043e1f68e1")
+		(property "Reference" "R29"
+			(at 61.595 69.85 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 61.595 72.39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 58.42 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 58.42 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 58.42 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0603WAF1002T5E"
+			(at 58.42 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25804"
+			(at 58.42 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLC Class" "Basic"
+			(at 58.42 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Selection" "Selected"
+			(at 58.42 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Electrical Value" "10k"
+			(at 58.42 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7c3a9451-4c80-4362-9795-3026b0312aaa")
+		)
+		(pin "2"
+			(uuid "79e2bf42-ca51-4ef8-892a-2e531806eaeb")
+		)
+		(instances
+			(project "fsk-energymeter-main"
+				(path "/d998d83a-ea64-4ffa-a605-83cf1fb692cd"
+					(reference "R29")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C_Small")
+		(at 68.58 71.12 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "295f72aa-099d-442a-adf5-3fe3c003a1eb")
+		(property "Reference" "C33"
+			(at 72.39 69.85 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100nF"
+			(at 72.39 72.39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 68.58 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 68.58 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 68.58 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CC0603KRX7R9BB104"
+			(at 68.58 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C14663"
+			(at 68.58 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLC Class" "Basic"
+			(at 68.58 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Selection" "Selected"
+			(at 68.58 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Electrical Value" "100n 50V"
+			(at 68.58 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a7d93251-8bdf-4cb7-a610-a351dc0059a1")
+		)
+		(pin "2"
+			(uuid "7ecc86c1-1f58-4b59-8466-11afff36f7b6")
+		)
+		(instances
+			(project "fsk-energymeter-main"
+				(path "/d998d83a-ea64-4ffa-a605-83cf1fb692cd"
+					(reference "C33")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GNDPWR")
+		(at 58.42 74.93 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ac835fec-3d85-41ed-bc1b-8e0a12b63c75")
+		(property "Reference" "#PWR01173"
+			(at 58.42 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HGND"
+			(at 58.42 79.375 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 58.42 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 58.42 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 58.42 74.93 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "966c6d4e-40c6-487d-82a6-8fb0947cecfd")
+		)
+		(instances
+			(project "fsk-energymeter-main"
+				(path "/d998d83a-ea64-4ffa-a605-83cf1fb692cd"
+					(reference "#PWR01173")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VD")
+		(at 27.94 139.7 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f22f0675-8a63-4b15-b8de-7ea56be6b4a0")
+		(property "Reference" "#PWR01174"
+			(at 27.94 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VISO"
+			(at 27.94 135.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 27.94 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 27.94 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 27.94 139.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ad04acac-e467-4a3e-8dd5-b4a60cba3dfa")
+		)
+		(instances
+			(project "fsk-energymeter-main"
+				(path "/d998d83a-ea64-4ffa-a605-83cf1fb692cd"
+					(reference "#PWR01174")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_Small_US")
+		(at 34.29 139.7 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "efaa081a-8b6d-4583-a7c8-8fabd5b4c366")
+		(property "Reference" "R30"
+			(at 34.29 143.51 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "56k"
+			(at 34.29 146.05 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 34.29 139.7 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 34.29 139.7 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 34.29 139.7 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0603WAF5602T5E"
+			(at 34.29 139.7 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C23206"
+			(at 34.29 139.7 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLC Class" "Basic"
+			(at 34.29 139.7 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Selection" "Selected"
+			(at 34.29 139.7 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Electrical Value" "56k"
+			(at 34.29 139.7 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "fb2b4ff9-3462-490f-86fa-5972520f321a")
+		)
+		(pin "2"
+			(uuid "a01af4d7-efcf-4e7f-bec3-6bb3359e4605")
+		)
+		(instances
+			(project "fsk-energymeter-main"
+				(path "/d998d83a-ea64-4ffa-a605-83cf1fb692cd"
+					(reference "R30")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:Thermistor_NTC_US")
+		(at 40.64 143.51 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "15f54d6f-01b3-4520-9431-2dddba93e841")
+		(property "Reference" "TH1"
+			(at 43.815 142.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 43.815 144.78 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 40.64 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://pim.murata.com/en-global/pim/details/?partNum=NCU18XH103F6SRB"
+			(at 40.64 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Temperature dependent resistor, negative temperature coefficient, US symbol"
+			(at 40.64 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "NCU18XH103F6SRB"
+			(at 40.64 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C162670"
+			(at 40.64 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLC Class" "Extended"
+			(at 40.64 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Selection" "Selected"
+			(at 40.64 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Electrical Value" "10k 1% B25/50 3380K 1% B25/85 3434K typ"
+			(at 40.64 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "329b1d51-fea4-4548-b4ac-7fbf78b39218")
+		)
+		(pin "2"
+			(uuid "c3eab3da-6dd7-453c-97b7-ad65459feac9")
+		)
+		(instances
+			(project "fsk-energymeter-main"
+				(path "/d998d83a-ea64-4ffa-a605-83cf1fb692cd"
+					(reference "TH1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C_Small")
+		(at 50.8 143.51 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "36a46c1c-82d6-49cf-b56f-22f200db917c")
+		(property "Reference" "C34"
+			(at 54.61 142.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100nF"
+			(at 54.61 144.78 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 50.8 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 50.8 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 50.8 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CC0603KRX7R9BB104"
+			(at 50.8 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C14663"
+			(at 50.8 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLC Class" "Basic"
+			(at 50.8 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Selection" "Selected"
+			(at 50.8 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Electrical Value" "100n 50V"
+			(at 50.8 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9532ecfc-7287-4b18-bac1-eccd045fb65f")
+		)
+		(pin "2"
+			(uuid "4ca96500-f0d5-4b2b-be40-9397dda470aa")
+		)
+		(instances
+			(project "fsk-energymeter-main"
+				(path "/d998d83a-ea64-4ffa-a605-83cf1fb692cd"
+					(reference "C34")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GNDPWR")
+		(at 40.64 147.32 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "1acdf440-782f-44e8-8e9e-f0a335430f99")
+		(property "Reference" "#PWR01175"
+			(at 40.64 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "HGND"
+			(at 40.64 151.765 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 40.64 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 40.64 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 40.64 147.32 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ac2e7d04-dde5-41fd-a029-04522a470ba6")
+		)
+		(instances
+			(project "fsk-energymeter-main"
+				(path "/d998d83a-ea64-4ffa-a605-83cf1fb692cd"
+					(reference "#PWR01175")
 					(unit 1)
 				)
 			)
