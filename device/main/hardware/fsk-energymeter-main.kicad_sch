@@ -3873,7 +3873,7 @@
 					)
 				)
 			)
-			(property "Footprint" "fsk-energymeter-main:ESP32-S31-WROOM-1_v0p5"
+			(property "Footprint" "fsk-energymeter-main:ESP32-S31-WROOM-1"
 				(at 0 -5.08 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3895,7 +3895,7 @@
 					)
 				)
 			)
-			(property "Description" "ESP32-S31-WROOM-1 family, v0.5 pin map and land pattern"
+			(property "Description" "ESP32-S31-WROOM-1 family, Espressif land pattern with origin at module center"
 				(at 0 -10.16 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -28195,7 +28195,7 @@
 				)
 			)
 		)
-		(property "Footprint" "fsk-energymeter-main:ESP32-S31-WROOM-1_v0p5"
+		(property "Footprint" "fsk-energymeter-main:ESP32-S31-WROOM-1"
 			(at 190.5 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -28272,7 +28272,7 @@
 				)
 			)
 		)
-		(property "Footprint status" "Assigned; Espressif WROOM-1 pre-release v0.5 Fig.11-1"
+		(property "Footprint status" "Assigned; Espressif kicad-libraries ESP32-S31-WROOM-1 (origin at module center)"
 			(at 190.5 170.18 0)
 			(hide yes)
 			(show_name no)
