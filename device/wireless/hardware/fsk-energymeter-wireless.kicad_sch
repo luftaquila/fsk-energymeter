@@ -5870,10 +5870,6 @@
 		(uuid "24e0afce-4ec9-55a3-aaaf-7070e4196670")
 	)
 	(no_connect
-		(at 215.9 201.93)
-		(uuid "3dc5ef6f-9088-5baa-8dfb-747623030332")
-	)
-	(no_connect
 		(at 215.9 204.47)
 		(uuid "482e9467-dbc3-5c52-b65a-34e0e1e45a1e")
 	)
@@ -5908,10 +5904,6 @@
 	(no_connect
 		(at 382.27 96.52)
 		(uuid "6b1834cf-c7cb-5769-b2b9-eb19ce7387be")
-	)
-	(no_connect
-		(at 90.17 99.06)
-		(uuid "739533b5-5b33-5f20-b806-837223d2b823")
 	)
 	(no_connect
 		(at 62.23 110.49)
@@ -19580,6 +19572,26 @@
 		)
 		(uuid "f601a4c6-eacd-431c-acff-f91b77f45ad8")
 	)
+	(wire
+		(pts
+			(xy 90.17 99.06) (xy 91.44 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "81092668-d9c5-465e-a85c-336ace8f4e43")
+	)
+	(wire
+		(pts
+			(xy 215.9 201.93) (xy 217.17 201.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d17a53b2-54df-4c7f-9ee3-cdfcb718f97e")
+	)
 	(junction
 		(at 344.17 214.63)
 		(diameter 0)
@@ -19601,6 +19613,26 @@
 			(justify left bottom)
 		)
 		(uuid "834107df-b60c-4c9e-90e7-03819ed46486")
+	)
+	(label "GNSS_PPS"
+		(at 91.44 99.06 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "434c2382-b890-4afc-a6f8-8fff5960a958")
+	)
+	(label "GNSS_PPS"
+		(at 217.17 201.93 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d7694569-2a39-476b-a177-6e88cb449c54")
 	)
 	(sheet_instances
 		(path "/"
