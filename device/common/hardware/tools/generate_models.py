@@ -78,9 +78,9 @@ def inductor():
 
 
 def microsd():
-    """SHOU HAN SH-TF-01A socket, drawing rev. A."""
-    # https://jlcpcb.com/partdetail/SHOUHAN-SH_TF01A/C22383473
-    a = cq.Assembly(name="SHOU_HAN_SH_TF_01A")
+    """SHOU HAN TF PUSH socket, drawing rev. A."""
+    # https://jlcpcb.com/partdetail/SHOUHAN-TFPUSH/C393941
+    a = cq.Assembly(name="SHOU_HAN_TF_PUSH")
     add(a, box(0, 0, 0.05, 14.35, 14.5, 0.45), "insulator_floor", BLACK)
     add(a, box(0, 6.7, 0.45, 14.35, 1.1, 1.35), "contact_carrier", BLACK)
     roof = box(0, 0, 1.82, 14.75, 14.5, 0.18)
@@ -143,7 +143,7 @@ MODELS = {
     "MY-927-01_with_CR927": battery,
     "RV-8263-C8": rtc,
     "FXL0630": inductor,
-    "MicroSD_SHOU_HAN_SH-TF-01A": microsd,
+    "MicroSD_SHOU_HAN_TF_PUSH": microsd,
     "USB_C_DEALON_USB-TYPE-C-018": usb_c,
 }
 

@@ -5855,7 +5855,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "fsk-energymeter-main:Micro_SD_SHOU_HAN_SH_TF_01A"
+		(symbol "fsk-energymeter-main:Micro_SD_SHOU_HAN_TF_PUSH"
 			(pin_names
 				(offset 1.016)
 			)
@@ -5885,7 +5885,7 @@
 					(justify right)
 				)
 			)
-			(property "Footprint" "fsk-energymeter-main:MicroSD_SHOU_HAN_SH-TF-01A"
+			(property "Footprint" "fsk-energymeter-main:MicroSD_SHOU_HAN_TF_PUSH"
 				(at 29.21 7.62 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -5896,7 +5896,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "https://jlcpcb.com/partdetail/SHOUHAN-SH_TF01A/C22383473"
+			(property "Datasheet" "https://jlcpcb.com/partdetail/SHOUHAN-TFPUSH/C393941"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -5907,7 +5907,7 @@
 					)
 				)
 			)
-			(property "Description" "SHOU HAN SH-TF-01A; eight SD contacts, CD pin 9 NC, four grounded shield lands"
+			(property "Description" "SHOU HAN TF PUSH; eight SD contacts, CD pin 9 NC, four grounded shield lands"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -5940,7 +5940,7 @@
 					)
 				)
 			)
-			(symbol "Micro_SD_SHOU_HAN_SH_TF_01A_0_1"
+			(symbol "Micro_SD_SHOU_HAN_TF_PUSH_0_1"
 				(polyline
 					(pts
 						(xy -8.89 -11.43) (xy -8.89 8.89) (xy -1.27 8.89) (xy 2.54 12.7) (xy 3.81 12.7) (xy 3.81 11.43)
@@ -6055,7 +6055,7 @@
 					)
 				)
 			)
-			(symbol "Micro_SD_SHOU_HAN_SH_TF_01A_1_1"
+			(symbol "Micro_SD_SHOU_HAN_TF_PUSH_1_1"
 				(pin bidirectional line
 					(at -22.86 7.62 0)
 					(length 3.81)
@@ -21258,7 +21258,7 @@
 		)
 	)
 	(symbol
-		(lib_id "fsk-energymeter-main:Micro_SD_SHOU_HAN_SH_TF_01A")
+		(lib_id "fsk-energymeter-main:Micro_SD_SHOU_HAN_TF_PUSH")
 		(at 367.03 92.71 0)
 		(unit 1)
 		(body_style 1)
@@ -21288,7 +21288,7 @@
 				)
 			)
 		)
-		(property "Footprint" "fsk-energymeter-main:MicroSD_SHOU_HAN_SH-TF-01A"
+		(property "Footprint" "fsk-energymeter-main:MicroSD_SHOU_HAN_TF_PUSH"
 			(at 367.03 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -21299,7 +21299,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/SHOUHAN-SH_TF01A/C22383473"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/SHOUHAN-TFPUSH/C393941"
 			(at 367.03 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -21310,7 +21310,7 @@
 				)
 			)
 		)
-		(property "Description" "SHOU HAN SH-TF-01A; eight SD contacts, CD pin 9 NC, four grounded shield lands"
+		(property "Description" "SHOU HAN TF PUSH; eight SD contacts, CD pin 9 NC, four grounded shield lands"
 			(at 367.03 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -21321,7 +21321,7 @@
 				)
 			)
 		)
-		(property "MPN" "SH-TF-01A"
+		(property "MPN" "TF PUSH"
 			(at 367.03 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -21332,7 +21332,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22383473"
+		(property "LCSC" "C393941"
 			(at 367.03 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -21354,7 +21354,7 @@
 				)
 			)
 		)
-		(property "Selection" "User approved recommendation 2026-11-13; selected and applied"
+		(property "Selection" "Selected 2026-12-20"
 			(at 367.03 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -21376,7 +21376,7 @@
 				)
 			)
 		)
-		(property "Footprint status" "Assigned; manufacturer drawing and project land allowances documented 2026-11-13"
+		(property "Footprint status" "Matches SHOU HAN TF PUSH drawing rev. A (2020-07-07)"
 			(at 367.03 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -21387,7 +21387,7 @@
 				)
 			)
 		)
-		(property "Electrical Value" "microSD - SH-TF-01A"
+		(property "Electrical Value" "microSD - TF PUSH"
 			(at 367.03 92.71 0)
 			(hide yes)
 			(show_name no)
