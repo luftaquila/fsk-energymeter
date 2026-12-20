@@ -19,7 +19,7 @@ import numpy as np
 from housing import (BOARD, BOARD_DX, BOARD_Z, FACE, LID_BORE_FLOOR, LID_JOINT, LID_ROWS, LID_SEAT, LID_SIDES,
                      M12_AXIS, M12_CUT_AXIS, M12_CUT_DIAMETER, M2_BORE, ORIGIN,
                      PCB_POST_D, PCB_POSTS, POST_BORE, PRINT, RIM_BOLTS, RIM_BOSS,
-                     RIM_DROP, SEAT_BORE, SEAT_DEPTH, SMA_X, STL, BOSS_RADIUS, FLOOR, HOOP_X, X, Y,
+                     RIM_DROP, SEAT_BORE, SEAT_DEPTH, SMA_CUT_DIAMETER, SMA_X, STL, BOSS_RADIUS, FLOOR, HOOP_X, X, Y,
                      board_location, box, build, cad, pin, sh, tube)
 from mounts import CY, MOUNTS, PIVOT, REAR, hardware, plate, vehicle
 
@@ -273,7 +273,7 @@ def check_print(d):
             # Blind rear seat ceilings, and the roofs of the M12 and SMA holes.
             seats = [p.point(x, y, FACE + SEAT_DEPTH) for x, y in itertools.product(X, Y)]
             holes = [(p.point(BOARD_DX, 0, M12_CUT_AXIS), M12_CUT_DIAMETER / 2),
-                     (p.point(SMA_X, 0, 16.1), 3.25)]
+                     (p.point(SMA_X, 0, 16.1), SMA_CUT_DIAMETER / 2)]
             # housing.boss(): radius 0.3 at LID_JOINT - RIM_DROP - (RIM_BOSS - 0.3).
             cones = [p.point(x, y, LID_JOINT - RIM_DROP - RIM_BOSS + .3) for x, y, _ in RIM_BOLTS]
             return lambda t: (any(cad.flat_disc(t, c, SEAT_BORE/2) for c in seats)
