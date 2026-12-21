@@ -2,6 +2,12 @@
 dist/
 dist-single/
 
+# Generated housing STLs, assembly STEPs and 3D pages
+/output/
+
+# Design documents, kept out of git
+/docs/
+
 # objdump
 *.dmp
 
