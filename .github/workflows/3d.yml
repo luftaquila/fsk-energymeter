@@ -20,8 +20,7 @@ jobs:
   housing:
     name: housing (${{ matrix.device }})
     runs-on: ubuntu-24.04
-    # The full image has the KiCad 3D models that validate.py needs in the board STEP.
-    # It runs as its own user. Root can write the checkout mounted from the runner.
+    # Full image for the KiCad 3D models; root to write the mounted checkout.
     container:
       image: kicad/kicad:10.0-full
       options: --user root
@@ -34,8 +33,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The scripts list their packages for uv. They are checked locally with Python 3.12.
       - uses: astral-sh/setup-uv@v10.4.2
+      # The 3D viewer page bundles three.js with esbuild.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
       - name: Build housing STLs
         run: |
@@ -46,6 +48,9 @@ jobs:
 
       - name: Build the assembly STEP
         run: uv run --python 3.12 "device/$DEVICE/3d/assembly.py" --out 3d
+
+      - name: Build the 3D viewer page
+        run: sh device/common/3d/viewer/build.sh "$DEVICE" 3d
 
       - name: Check the housing against the board
         run: uv run --python 3.12 "device/$DEVICE/3d/validate.py"

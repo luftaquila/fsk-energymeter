@@ -26,7 +26,8 @@ jobs:
             mkdir -p "fsk-energymeter-pcb/$board" "fsk-energymeter-3d/$board"
             cp "artifacts/fsk-energymeter-$board-schematic/fsk-energymeter-$board-schematic.png" "fsk-energymeter-pcb/$board/"
             cp -R "artifacts/fsk-energymeter-$board-pcb/gerbers" "fsk-energymeter-pcb/$board/"
-            cp artifacts/fsk-energymeter-$board-3d/*.stl artifacts/fsk-energymeter-$board-3d/*.stp "fsk-energymeter-3d/$board/"
+            cp artifacts/fsk-energymeter-$board-3d/*.stl artifacts/fsk-energymeter-$board-3d/*.stp \
+              artifacts/fsk-energymeter-$board-3d/*.html "fsk-energymeter-3d/$board/"
           done
           zip -r fsk-energymeter-pcb.zip fsk-energymeter-pcb
           zip -r fsk-energymeter-3d.zip fsk-energymeter-3d
@@ -58,7 +59,7 @@ jobs:
             v2 hardware: the main meter and the wireless module.
 
             * `fsk-energymeter-pcb.zip`: schematic PNG and JLCPCB files (Gerber and drill ZIP, BOM, CPL) for each board
-            * `fsk-energymeter-3d.zip`: housing STLs and assembly STEP files for each board
+            * `fsk-energymeter-3d.zip`: housing STLs, assembly STEP files and the 3D viewer page for each board
 
             Hand-soldered parts, not in the BOM or CPL:
 
