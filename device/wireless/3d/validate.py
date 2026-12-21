@@ -2,9 +2,8 @@
 # requires-python = ">=3.11,<3.14"
 # dependencies = ["cadquery==2.8.0", "python-fcl==0.7.0.11"]
 # ///
-"""Checks for the wireless enclosure and mounts. Reads housing.py, mounts.py and the KiCad
-board only. The board STEP is exported with kicad-cli into a temporary folder. Writes no files.
-A failed check raises and ends the run with a non-zero exit code.
+"""Checks the wireless enclosure and mounts against the KiCad board. Writes no files; a failed check
+exits non-zero.
 """
 import itertools
 import math
@@ -26,9 +25,8 @@ from mounts import CY, MOUNTS, PIVOT, REAR, hardware, plate, vehicle
 # Parts the board and its components must not enter once assembled.
 ASSEMBLED = ["TRAY", "LID", "GPS", "PCB_SCREWS", "PCB_INSERTS", "SMA_BODY", "SMA_BOOT", "LID_SCREWS",
              "LID_INSERTS"]
-# Board insertion keyframes: [u, pitch a (deg, M12 end up < 0), roll b (deg, right side down > 0),
-# GPS edge y, right edge height]. The left edge stays at x -18.2. The board first comes down with
-# its GPS edge at y 48.0, 5.5 from the inner wall, to pass the SMA-side rim bolt.
+# Insertion keyframes: [u, pitch deg (M12 end up < 0), roll deg (right side down > 0), GPS edge y,
+# right edge height]. The left edge stays at x -18.2.
 KEYS = [[0, -18, 20, 48.0, 34], [.22, -18, 20, 48.0, 7.0], [.30, -18, 20, 52.6, 7.0],
         [.32, -18, 20, 52.6, 5.5], [.51, -18, 0, 52.6, 5.5], [.75, 0, 0, 52.6, 4.45],
         [.8, 0, 0, 52.6, 4.03], [.98, 0, 0, 38.5, 4.03], [1, 0, 0, 38.5, 4.0]]
@@ -86,8 +84,7 @@ def check_models(d):
 
 
 def check_mounts(d):
-    """Each mount with its vehicle-side parts: no interference with the enclosure or each other,
-    the M3 and clamp bolt paths, and for the fork the pivot tool path and the pitch stops."""
+    """Mount and vehicle-side part interference, and the M3, clamp and fork pivot tool paths."""
     for name, variant in MOUNTS.items():
         mount = variant(plate())
         assert mount.isValid() and len(mount.Solids()) == 1, name
@@ -105,11 +102,6 @@ def check_mounts(d):
             stem = sh(pin((x0+x1)/2, (y0+y1)/2, -100, z0, 3))
             assert not any(cad.clash(stem, parts[k]) for k in ('HOOP', 'CLAMP_LOWER', 'CLAMP_UPPER')), name
         if name == 'fork':
-            # The stops end the pitch beyond 0.4 degrees either way.
-            for angle in (-.6, -.3, .3, .6):
-                hit = cad.clash(mount.rotate((0, CY, PIVOT), (1, CY, PIVOT), angle), parts['RECEIVER'])
-                print(f'mounts: fork pitch {angle:+.1f} deg, overlap {hit:.3f} mm3', flush=True)
-                assert (hit > 0) == (abs(angle) > .4), angle
             for side in (-1, 1):
                 stem = sh(cq.Workplane("YZ", origin=(HOOP_X+side*8.7, CY, PIVOT)).circle(6).extrude(70*side))
                 assert not cad.clash(stem, mount) and not cad.clash(stem, parts['RECEIVER']), side
@@ -128,8 +120,7 @@ def board_parts(d):
     pcb = [n for n in names if n not in refs]
     assert len(pcb) == 1 and set(names) - set(pcb) == refs, (pcb, refs ^ set(names))
     parts = {('PCB' if n == pcb[0] else n): s.moved(board_location()) for n, s in items}
-    # The vendor STEP fuses the loose nut into the connector. Keep the body inside the
-    # enclosure and replace the mating section by clearance envelopes.
+    # The vendor STEP fuses the nut into J6: keep the inside part, envelope the rest.
     j6 = parts.pop('J6')
     body = j6.intersect(sh(box(-15, 30, -3.48, 12, 0, 25)))
     shaft = tube(BOARD_DX, M12_AXIS, -16.4, -3.48, 6).intersect(box(-5.25+BOARD_DX, 5.25+BOARD_DX, -17, -3., 5.7, 21.7))
@@ -261,8 +252,7 @@ def on_cone(triangle, base, radius, tol=1e-3):
 
 
 def check_print(d):
-    """Overhangs steeper than 45 degrees only where a short bridge closes a hole, and on the
-    tessellated 45 degree cones under the rim bolt bosses."""
+    """Overhangs over 45 degrees only at short hole bridges and the rim boss cones."""
     head = LID_JOINT + LID_SEAT
     bolts = list(itertools.product(LID_SIDES, LID_ROWS)) + [(x, y) for x, y, _ in RIM_BOLTS]
     shapes = {name: (d[key], flip) for name, (key, flip) in PRINT.items()}
@@ -274,7 +264,6 @@ def check_print(d):
             seats = [p.point(x, y, FACE + SEAT_DEPTH) for x, y in itertools.product(X, Y)]
             holes = [(p.point(BOARD_DX, 0, M12_CUT_AXIS), M12_CUT_DIAMETER / 2),
                      (p.point(SMA_X, 0, 16.1), SMA_CUT_DIAMETER / 2)]
-            # housing.boss(): radius 0.3 at LID_JOINT - RIM_DROP - (RIM_BOSS - 0.3).
             cones = [p.point(x, y, LID_JOINT - RIM_DROP - RIM_BOSS + .3) for x, y, _ in RIM_BOLTS]
             return lambda t: (any(cad.flat_disc(t, c, SEAT_BORE/2) for c in seats)
                               or any(cad.on_cylinder_y(t, c, r) for c, r in holes)

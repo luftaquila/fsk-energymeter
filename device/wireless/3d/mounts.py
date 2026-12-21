@@ -2,11 +2,8 @@
 # requires-python = ">=3.11,<3.14"
 # dependencies = ["cadquery==2.8.0"]
 # ///
-"""Print STLs of the interchangeable R7-F mounts: arch and fork. Dimensions in mm.
-Each mount is a plate under the tray rear with its own clamp, and prints plate face down.
-The M3 seats and clamp holes are 4.4 mm bores for M3 x 5 x 5 inserts, the main housing's insert.
-vehicle() gives the vehicle-side reference parts of each mount, which are not printed.
-validate.py checks the mounts with the enclosure and assembly.py places them in the STEP files.
+"""Print STLs of the arch and fork mounts: a plate under the tray rear with its own clamp, printed
+plate face down. vehicle() gives the unprinted vehicle-side parts.
 """
 import argparse
 import math
@@ -21,9 +18,11 @@ REAR = FACE - 6.
 # Both fork bases sit the same distance from the M5 axis.
 FORK_HEIGHT = 9.
 PIVOT = REAR - FORK_HEIGHT
-STOP_FACE = PIVOT - FORK_HEIGHT
-STOP_GAP = .15
+MATE_FACE = PIVOT - FORK_HEIGHT
 SEAT_A = -23.5
+# Hoop clamp arches: y centres, half width and half length.
+ARCHES = (10., 41.)
+ARCH_X, ARCH_Y = 22.5, 6.
 
 
 def ring(x, y, a, b, outer, inner):
@@ -52,8 +51,8 @@ def plate():
 
 def saddle(part, axis):
     """Pair of arches facing the tube. Their roots overlap the plate by 0.9 mm."""
-    for y in (10., 41.):
-        arch = box(HOOP_X-22.5, HOOP_X+22.5, y-6, y+6, axis+.8, axis+16.4, 2.55)
+    for y in ARCHES:
+        arch = box(HOOP_X-ARCH_X, HOOP_X+ARCH_X, y-ARCH_Y, y+ARCH_Y, axis+.8, axis+16.4, 2.55)
         arch = arch.cut(tube(HOOP_X, axis, y-7, y+7, 13.5))
         for x in (HOOP_X-18.25, HOOP_X+18.25):
             arch = arch.cut(pin(x, y, axis+.5, axis+8, SEAT_BORE/2))
@@ -81,10 +80,7 @@ def fingers(part, count, root):
 
 
 def camera(plate):
-    # The contact stops allow the joint to carry pitch moment even if friction drops.
-    for y in (6., 46.):
-        stop = box(HOOP_X-8, HOOP_X+8, y-4, y+4, STOP_FACE+STOP_GAP, REAR+.1, 2)
-        plate = plate.union(stop)
+    # The M5 clamping alone holds the pitch.
     plate = plate.cut(box(11, 21, 8, 44, REAR-1, FACE+1, 3))
     return fingers(plate, 2, REAR).val()
 
@@ -93,12 +89,11 @@ MOUNTS = {'arch': arch, 'fork': camera}
 
 
 def clamps(axis):
-    """Caps, 0.8 mm installed liners and M3 x 12 clamp hardware on an illustrative Ø25.4 x 1.8 mm
-    roll hoop tube at height axis."""
+    """Clamp caps, liners and M3 x 12 hardware on a Ø25.4 x 1.8 roll hoop at height axis."""
     ax, z = HOOP_X, axis
     pipe = tube(ax, z, -12, 85, 12.7).cut(tube(ax, z, -13, 86, 10.9))
     bolts, washers, bushes, inner, outer, caps = [], [], [], [], [], []
-    for y in (10., 41.):
+    for y in ARCHES:
         bore = tube(ax, z, y-7, y+7, 13.5)
         cap = tube(ax, z, y-6, y+6, 16.95).intersect(box(ax-20, ax+20, y-7, y+7, z-18.5, z-.8))
         cap = cap.union(box(ax-22.5, ax+22.5, y-6, y+6, z-5, z-.8, 2.55)).cut(bore)
@@ -117,8 +112,7 @@ def clamps(axis):
 
 
 def vehicle(name):
-    """Vehicle-side reference parts of mount name: the clamps, and for the fork also the receiver
-    with its M5 pivot bolt, nut and washers. Not printed."""
+    """Unprinted vehicle-side parts of a mount: the clamps, and for the fork the receiver and M5 pivot."""
     if name == 'arch':
         return clamps(SEAT_A)
     assert name == 'fork'
@@ -126,9 +120,10 @@ def vehicle(name):
     def pivot(part):
         return sh(part.rotate((0, 0, 0), (0, 1, 0), 90).translate((HOOP_X, CY, PIVOT)))
 
-    axis = STOP_FACE - 21.5
-    mate = fingers(box(HOOP_X-13, HOOP_X+13, 1, 51, STOP_FACE-6, STOP_FACE, 3), 3, STOP_FACE)
-    mate = saddle(mate, axis)
+    # The receiver base takes the outline of the arches under it.
+    axis = MATE_FACE - 21.5
+    base = box(HOOP_X-ARCH_X, HOOP_X+ARCH_X, ARCHES[0]-ARCH_Y, ARCHES[1]+ARCH_Y, MATE_FACE-6, MATE_FACE, 2.55)
+    mate = saddle(fingers(base, 3, MATE_FACE), axis)
     bolt = pivot(screw(0, 0, 8.7, 25, 5, 8.5, 5, 4))
     left, right = [pivot(ring(0, 0, z, z+1, 10, 5.3)) for z in (-8.7, 7.7)]
     nut = (cq.Workplane("XY", origin=(0, 0, -13.7)).polygon(6, 8/math.cos(math.pi/6))

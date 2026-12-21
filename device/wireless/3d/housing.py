@@ -2,11 +2,7 @@
 # requires-python = ">=3.11,<3.14"
 # dependencies = ["cadquery==2.8.0"]
 # ///
-"""Print STLs of the wireless enclosure: tray and lid. FSK wireless R5-E3 180 deg / R7-F external SMA antenna.
-mounts.py writes the adapters and validate.py checks the parts. BOARD, GPS, SMA and compressed seal are
-dimensional references, not print parts.
-Prototype only. The mounting, insertion tolerance and enclosure seal need physical validation.
-"""
+"""Print STLs of the wireless enclosure: tray and lid. BOARD, GPS, SMA and SEAL are references only."""
 import argparse, itertools, math, sys
 from pathlib import Path
 
@@ -37,24 +33,17 @@ def screw(x,y,z,length,diameter,head,h,key,reverse=False):
     base=base.edges("<Z" if reverse else ">Z").chamfer(.13)
     socket=cq.Workplane("XY",origin=(x,y,z+.43*h*sign)).polygon(6,key/math.cos(math.pi/6)).extrude(h*sign)
     return base.cut(socket).union(cq.Workplane("XY",origin=(x,y,z)).circle(diameter/2).extrude(-sign*length))
-# In the lid-off view the PCB and GPS sit against the left wall.
-# The existing PCB is translated only. The SMA recess is on the right.
 WALL_X=34.0
 BOARD_DX=-0.20
-# kicad-cli exports the board with its origin at ORIGIN, which puts the outline (125.25..171.75,
-# 85.75..124.25) at x -18..28.5, y 0..38.5. Seated, it moves by BOARD_DX and its underside is at
-# BOARD_Z. J6's M12 axis runs along Y at height M12_AXIS. Its model carries the panel nut at
-# y J6_NUT, outside radius J6_NUT_BORE from the axis; fitted, the nut sits on the front wall.
+# Board STEP about ORIGIN: outline at x -18..28.5, y 0..38.5, underside at BOARD_Z once seated.
 BOARD = Path(__file__).resolve().parents[1] / "hardware" / "fsk-energymeter-wireless.kicad_pcb"
 ORIGIN = "143.25x124.25mm"
 BOARD_Z = 4.0
 M12_AXIS = 14.1012
-# PETG compensation for the A1 mini. Lift only the opening to add one 0.2 mm
-# layer at the roof. J6 stays on M12_AXIS. Verify the finished opening against
-# MSAS-05PMMR-SF7003 Rev. F (10.60–10.70 across flats, Ø12.20 ±0.10).
+# A1 mini PETG oversize of MSAS-05PMMR-SF7003 (10.60–10.70 AF, Ø12.20); the lift adds a roof layer.
 M12_CUT_WIDTH, M12_CUT_DIAMETER, M12_CUT_LIFT = 10.80, 12.40, 0.05
 M12_CUT_AXIS = M12_AXIS + M12_CUT_LIFT
-J6_NUT, J6_NUT_BORE = (-5.7, -3.7), 5.29
+J6_NUT, J6_NUT_BORE = (-5.7, -3.7), 5.29  # panel nut in J6's model: y span, inner radius
 
 
 def board_location():
@@ -62,8 +51,7 @@ def board_location():
     return cq.Location(cq.Vector(BOARD_DX, 0, BOARD_Z))
 
 
-# X across the case, Y up the hoop, Z towards the lid. PCB underside
-# and GPS lower edge both face -Z. The bottom of the socket is horizontal.
+# X across the case, Y up the hoop, Z towards the lid from the inner floor.
 GPS_X=-5.65
 GPS_BACK=42.05
 PATCH_PCB=0.80
@@ -112,9 +100,7 @@ def rails(gap=GROOVE):
     right=side(GPS_X+12.5-RETURN,x1+2.4,GPS_X+10.5,x1)
     return left,right
 def upper(gap=GROOVE):
-    """Downward-opening grooves at the two upper corners. The left side is
-    backed by the existing wall. Keep the middle clear for the GPS lead.
-    """
+    """Downward-opening grooves at the two upper corners, clear of the GPS lead."""
     assert 4.10<=gap<=5.95
     x0,x1=SEAT_X
     y,f=groove_limits(gap)
@@ -147,20 +133,15 @@ M2_LENGTH = 5.0  # Under-head length of all eleven M2 screws, lid and board.
 M2_BORE = 3.1
 # Board posts keep the 1.3 minimum M2 wall around the bore.
 PCB_POST_D = M2_BORE + 2*1.3
-# Lid insert bores reach insert length + 1 below the insert top (LID_JOINT - .10), rounded
-# down to a 0.2 mm layer with FACE on the bed: 28.6 above the bed.
+# Insert length + 1 below the insert top, on a 0.2 mm layer (28.6 above the bed).
 LID_BORE_FLOOR = LID_JOINT - .10 - 4.10
-# The rim bosses keep full radius this far below the joint, so the cone under them still
-# leaves the 1.3 wall at LID_BORE_FLOOR.
+# Full boss radius this far below the joint keeps the 1.3 wall down to LID_BORE_FLOOR.
 RIM_DROP = 2.0
 LID_TOP = LID_JOINT + LID_SEAT + LID_HEAD + LID_RECESS
-LID_INNER = 24.2 + DEPTH  # Keep the original inner face and GPS supports.
-# Face seal for nominal 1 mm, 60 Shore A silicone cord. With the lid top face down, the
-# mating face (4.20 above the bed) and groove floor (3.40) are four 0.20 mm layers apart.
-# Nominal squeeze is 20%. Screen the cord diameter before assembly.
+LID_INNER = 24.2 + DEPTH
+# Groove for a 1 mm, 60 Shore A silicone cord at 20% squeeze, four 0.2 mm layers deep.
 SEAL_WIDTH = 1.60
 SEAL_DEPTH = 0.80
-# All eight lid bolts share a single edge inset. Both side columns use the same three rows.
 LEFT, RIGHT = -27., 36.
 FRONT, SKY = -5.5, 80.5 + 14.0 + LONGER
 LID_INSET = 3.3
@@ -176,8 +157,7 @@ def boss(x,y,r,drop):
     cone=cq.Solid.makeCone(.3,r,h,cq.Vector(x,y,LID_JOINT-drop-h),cq.Vector(0,0,1))
     return cq.Workplane('XY').add(cone).union(pin(x,y,LID_JOINT-drop,LID_JOINT,r))
 def detour(x,y,line,side,w=SEAL_WIDTH,z=-1.,h=36.,R=3.):
-    """Groove that leaves the centre line y=line on an R arc, passes the bolt at (x, y) on
-    the inner side at radius r and returns on a second R arc. Returns the groove and its half span."""
+    """Groove leaving y=line on R arcs to pass inside the bolt at (x, y). Returns it and its half span."""
     r=1.6+.8+w/2
     cy=line+side*R
     dx=math.sqrt((R+r)**2-(cy-y)**2)
@@ -197,11 +177,10 @@ RAMP_START=19.9
 def roof_z(x):return RAMP_START+WALL_X-x
 PCB_POSTS = {"H1": (-14.98 + BOARD_DX, 3.05), "H3": (-15.05 + BOARD_DX, 35.1),
              "H4": (25.50 + BOARD_DX, 16.90)}
-# Post bore bottom at the inner floor. An M2 x 5 through the board ends 0.6 above it,
-# and the 2.0 mm floor stays closed below.
+# Post bores end at the inner floor, 0.6 below the M2 x 5 tip.
 POST_BORE = 0.
 
-# Rear mounting grid. Z=0 is the inner floor, and FACE rests on the print bed.
+# Rear mounting grid. FACE rests on the print bed.
 X = (-23., 32.)
 Y = (-1.5, 53.5)
 FACE = -2.
@@ -211,7 +190,6 @@ M3_INSERT, SEAT_BORE = 5.0, 4.4
 
 
 def build(gap=GROOVE, *, seats=True):
-    # y points up the hoop. z=0 is the inside of the floor. All dimensions in mm.
     top,back=26+DEPTH,-2
     def level(y):return LID_JOINT
     def plane(delta=0):
@@ -222,8 +200,7 @@ def build(gap=GROOVE, *, seats=True):
     slope=plane()
     base=outer(back,top).intersect(slope).cut(opening(0,top+2))
     lid=outer(back,LID_TOP).cut(slope).cut(opening(-1,LID_INNER))
-    # A single planar face seal on the lid underside, SEAL_WIDTH x SEAL_DEPTH. The groove keeps
-    # its outer edge, widens inwards and passes inside the two rim bolts on local lid bosses.
+    # Face seal groove on the lid underside, passing inside the two rim bolts on bosses.
     w=SEAL_WIDTH
     band=box(-21.3,30.3,-4.7,SKY-1.3,-1,27+DEPTH,3.7).cut(box(-21.3+w,30.3-w,-4.7+w,SKY-1.3-w,-2,28+DEPTH,3.7-w))
     for x,y,side in RIM_BOLTS:
@@ -244,9 +221,7 @@ def build(gap=GROOVE, *, seats=True):
         base=base.cut(pin(x,y,LID_BORE_FLOOR,24+DEPTH,M2_BORE/2))
         screws.append(screw(x,y,head,M2_LENGTH,2,3.8,LID_HEAD,1.5))
         inserts.append(pin(x,y,flat-3,flat,M2_BORE/2).cut(pin(x,y,flat-3.1,flat+.1,1.01)))
-    # 2 mm panel with constant cross section, flat seal land at least 0.8 on the front wall.
-    # A single slope links the 2 mm panel to the 4.9 mm sealing rim.
-    # Keep the last 4.50 mm below the seal flat and full thickness.
+    # Front wall: a 2 mm panel sloping out to the full-thickness rim 4.50 below the seal.
     rim=level(0)-4.50
     recess=(cq.Workplane("YZ",origin=(BOARD_DX-8.95,0,0))
             .polyline([(-3.50,5.30),(-3.50,22.58),
@@ -278,8 +253,7 @@ def build(gap=GROOVE, *, seats=True):
     elems=list(gnss_components().values())
     patch=elems[0]
     for e in elems[1:]:patch=patch.union(e)
-    # GCT CAB602RF dimensional study. The O-ring is captive inside the flange
-    # envelope. The antenna shape is a simplified outline from TI.96.A113 p12.
+    # GCT CAB602RF SMA and a simplified TI.96.A113 whip (p12).
     x=SMA_X
     z=16.1
     def ring(start,end,rad):return tube(x,z,start,end,rad)
@@ -292,7 +266,7 @@ def build(gap=GROOVE, *, seats=True):
     strain=ring(40.1,50.1,1.7).cut(ring(40.0,50.2,.65))
     smawasher=ring(57.5,58.6,5.1).cut(ring(57.4,58.7,3.3))
     smanut=hexagon(8,58.6,60.35).cut(ring(58.5,60.45,3.25))
-    # Assumed nut to plug skirt gap 0.55. Do not use the envelope as a mating datum.
+    # Assumed 0.55 gap from the nut to the plug skirt.
     y0=60.9
     lower=ring(y0,y0+9,6.35).cut(ring(y0-.05,66.55,3.25))
     # Simple rounded envelope of the hinge and tapered radome
