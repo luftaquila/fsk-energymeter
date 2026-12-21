@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "description": "Bundles the housing 3D pages of device/<product>/3d.",
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  }
+}

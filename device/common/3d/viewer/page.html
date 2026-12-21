@@ -1,0 +1,72 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>@@TITLE@@</title>
+<style>
+:root{--accent:@@ACCENT@@;--ink:#202d3b;--muted:#5d6f80;--line:#e0e4e7}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f7;color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+header,.ghead,.row,.item{display:flex;align-items:center}
+header{gap:12px;height:66px;padding:0 24px;border-bottom:1px solid #d3d8de;background:#fff}
+h1{font-size:19px;margin:0}
+button{font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:#34455b;border:none;border-radius:6px;background:transparent;padding:7px 12px;touch-action:manipulation}
+button:hover{background:#e8eef2}button:disabled{opacity:.45;cursor:default}
+#views{display:flex;gap:3px;border:1px solid #d3dce2;background:#fff;padding:4px;border-radius:11px;white-space:nowrap}
+#variants{display:flex;gap:3px;margin-top:12px;border:1px solid #d3dce2;background:#f2f5f7;padding:4px;border-radius:10px}
+#variants button{flex:1;padding:7px 10px}#variants button[aria-pressed=true]{background:var(--accent);color:#fff;box-shadow:0 1px 3px #0000002b}
+main{height:calc(100dvh - 66px);display:grid;grid-template-columns:minmax(0,1fr) 344px}
+article{position:relative;min-width:0;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 48% 42%,#fff,#e1e8ed)}
+#view{position:absolute;inset:0 0 40px}canvas{display:block;touch-action:none}
+#views{position:absolute;top:14px;right:14px;flex-direction:column;padding:3px;box-shadow:0 2px 6px #18283609}
+#views button{padding:5px 9px;font-size:13px}#views hr{border:0;border-top:1px solid var(--line);margin:2px 3px;width:auto}
+#status{position:absolute;inset:47% 0 auto;text-align:center}
+footer{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#455869;font-size:12.5px;pointer-events:none}
+aside{background:#fff;padding:16px 18px 20px;overflow:auto;border-left:1px solid #d1d8de}
+output{margin-left:auto;font:600 14px ui-monospace,monospace}
+.plain{border:1px solid #c5cbd0;background:#fff;padding:4px 9px;font-size:13px}
+/* Range inputs fill their track up to --v, which setRange keeps in step with the value. */
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:22px;margin:0;background:transparent;cursor:pointer;--v:0%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--accent) var(--v),#dce3e8 var(--v))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:0 0 0 1px #00000026,0 1px 3px #00000033}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#dce3e8}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--accent)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:0 0 0 1px #00000026,0 1px 3px #00000033}
+/* A group slider whose items differ shows no fill and a hollow thumb. */
+input.mixed::-webkit-slider-runnable-track{background:#dce3e8}
+input.mixed::-webkit-slider-thumb{background:#fff;border:2px solid #8b99a6;box-shadow:none}
+input.mixed::-moz-range-progress{background:transparent}
+input.mixed::-moz-range-thumb{background:#fff;border:2px solid #8b99a6;box-shadow:none}
+.item input[type=range]{height:18px}
+.item input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(to right,color-mix(in srgb,var(--accent) 65%,#fff) var(--v),#e3e8ec var(--v))}
+.item input[type=range]::-webkit-slider-thumb{width:12px;height:12px;margin-top:-4.5px;border-width:1.5px}
+.item input[type=range]::-moz-range-track{height:3px}.item input[type=range]::-moz-range-progress{height:3px}
+.item input[type=range]::-moz-range-thumb{width:9px;height:9px}
+.spread .ghead{margin-bottom:2px}.spread label{font-weight:600}
+.group{background:#f6f8fa;border:1px solid #e1e6ea;border-radius:10px;padding:9px 12px 8px;margin-top:12px}
+.ghead{gap:8px;min-height:28px}
+.ghead label{font-weight:700;font-size:15px}.ghead small{font-weight:500;font-size:12.5px;color:var(--muted);margin-left:5px}
+.more{padding:1px 8px;font-size:12px;font-weight:600;color:#46596b;border:1px solid #cfd7de;background:#fff}
+.more::after{content:" ▸"}.more[aria-expanded=true]::after{content:" ▾"}
+.summary{margin:3px 0 1px;font-size:12px;color:var(--muted)}
+.items{margin:7px 0 3px 3px;padding:2px 0 2px 11px;border-left:2px solid #d3dbe2}
+.item{gap:8px;font-size:13px;color:#46596b;min-height:27px}
+.item label{flex:0 0 122px;line-height:1.3;padding:3px 0}
+.item output{flex:0 0 38px;text-align:right;font-size:12px;font-weight:600;color:var(--muted)}
+.actions{gap:6px;margin-top:14px}.actions .plain:last-child{margin-left:auto}
+input:focus-visible,button:focus-visible{outline:2px solid #075fa2;outline-offset:2px}
+[hidden]{display:none!important}
+@media(max-width:900px){
+ main{display:block;height:auto}header{padding:10px 16px;gap:9px;height:auto;flex-wrap:wrap}h1{font-size:16px}
+ article{height:58dvh;min-height:360px}#view{inset:0 0 84px}
+ #views{top:auto;bottom:34px;left:9px;right:9px;flex-direction:row;justify-content:space-evenly}#views button{flex:1}#views hr{border-top:0;border-left:1px solid var(--line);margin:3px 1px}
+ footer{bottom:9px;font-size:12px}
+ aside{padding:14px 16px;border-left:none}
+}
+@media(max-width:665px){
+ .item label{flex-basis:104px}
+}
+</style>
+<header><h1>@@TITLE@@</h1></header>
+<main><article><div id="view"></div><div id="status">모델을 불러오는 중입니다</div>
+<div id="views" aria-label="시점"></div>
+<footer id="hint"></footer></article>
+<aside id="panel"></aside></main>
+<script id="gltf" type="application/octet-stream">@@GLB@@</script>
+<script>@@JS@@</script></html>
