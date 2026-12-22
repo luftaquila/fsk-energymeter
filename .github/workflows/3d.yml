@@ -44,6 +44,8 @@ jobs:
           uv run --python 3.12 "device/$DEVICE/3d/housing.py" --out 3d
           if [ "$DEVICE" = wireless ]; then
             uv run --python 3.12 device/wireless/3d/mounts.py --out 3d
+          else
+            uv run --python 3.12 device/main/3d/jig.py --out 3d
           fi
 
       - name: Build the assembly STEP

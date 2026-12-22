@@ -4,12 +4,14 @@
 # ///
 """Checks the main housing against the KiCad board. Writes no files; a failed check exits non-zero."""
 
+import itertools
 import tempfile
 from pathlib import Path
 
 import cadquery as cq
 import numpy as np
 
+import jig
 from housing import *  # noqa: F403
 from housing import BOARD, PRINT, STL, board_location, cad, hardware, make, placements
 
@@ -689,6 +691,89 @@ def check_print(parts):
                   flush=True)
 
 
+def tiles(shape, xs, ys, zs):
+    """Pieces of a printed part on a grid, so that boxes alone tell most pairs apart."""
+    cells = itertools.product(*(itertools.pairwise(v) for v in (xs, ys, zs)))
+    return [t for (x0, x1), (y0, y1), (z0, z1) in cells
+            for t in shape.intersect(block(x0, x1, y0, y1, z0, z1)).Solids()]
+
+
+def check_lift(name, moving, fixed, step=0.25):
+    """Lift parts straight up from their seats until nothing fixed is left above them."""
+    fixed = [(t, bounds(t)) for t in fixed]
+    for part, s in moving.items():
+        c = bounds(s)
+        for t, d in fixed:
+            if any(min(c[i + 3], d[i + 3]) - max(c[i], d[i]) < 1e-6 for i in (0, 1)):
+                continue
+            for i in range(max(0, math.ceil((d[5] - c[2] - 1e-6) / step))):
+                hit = cad.clash(s.translate((0, 0, i * step)), t)
+                assert hit < 1e-6, (name, part, i * step, round(hit, 5))
+
+
+def check_jig(parts, hardware, pcba):
+    """The J6 soldering jig: seats, straight lifts, iron access and print. The lifts also cover taking
+    the soldered panel, RADLOKs, shunt and PCB out of the tray."""
+    body = jig.jig()
+    inside = lambda *tags: {n: s for n, s in pcba.items() if n.split(":")[0] in tags}
+    # The outline without its holes stands for the PCB.
+    pcb, = inside("board").values()
+    face = min(pcb.Faces(), key=lambda f: f.Center().z)
+    plate = cq.Solid.extrudeLinear(face.outerWire(), [], cq.Vector(0, 0, bounds(pcb)[5]))
+    assert abs(bounds(plate)[2]) < 1e-6 and abs(bounds(plate)[5] - bounds(pcb)[5]) < 1e-6
+    board = {n: s for n, s in pcba.items() if n not in inside("board", "shunt", "F1", "gasket")}
+    board["plate"] = plate
+    # Plain envelopes for the threaded RADLOKs: stud, body in the panel, flange and pin.
+    shunt = inside("shunt")
+    top = max(bounds(s)[5] for s in shunt.values())
+    metal = {"panel": parts["panel"], **shunt}
+    for (x, y), f1 in zip(F1, sorted(inside("F1").values(), key=lambda s: -s.Center().y), strict=True):
+        for v in f1.Vertices():
+            limit = 5.1 if v.Z < top - 1e-3 else 13.0 if v.Z < SEAT - 1e-3 else 24.0
+            assert math.hypot(v.X - x, v.Y + y) <= limit, (x, y, v.Center().toTuple())
+        low, high = bounds(f1)[2], bounds(f1)[5]
+        assert jig.LEG_TOP - high >= 2.0, "The jig must stand on its legs, not on the RADLOKs"
+        metal[f"F1_{y}"] = join(pin(x, y, low, top, 10.2), pin(x, y, top, SEAT, 26),
+                                block(x - 16.5, x + 16.5, y - 16.5, y + 16.5, SEAT, high))
+    for name in ("M10_NL10_pair", "M10_nut"):
+        metal.update({f"{name}:{i}": s for i, s in enumerate(hardware[name].Solids())})
+    # Seats at the tray's heights, for the PCB and the panel.
+    for points, z, sizes, bore in ((PCB, 0, PCB_POST_D, PCB_PILOT_D),
+                                   (FIXED[:3], DECK, [LEFT_D] * 3, jig.M3_PILOT_D)):
+        for (x, y), d in zip(points, sizes, strict=True):
+            # The tray's insert bore is wider than the jig's, so plug it first.
+            seat = subtract(pin(x, y, z - 0.4, z, d), pin(x, y, z - 1, z + 1, bore))
+            for part in (body, parts["tray"].fuse(pin(x, y, z - 5, z, 4.5))):
+                assert seat.cut(part).Volume() < 1e-6, (x, y, z)
+            assert cad.clash(pin(x, y, z, z + 0.4, d), body) < 1e-6, (x, y, z)
+    for x, y in FIXED[:3]:
+        # Room past the tip of the panel's M3 x 12.
+        assert cad.clash(pin(x, y, HEAD_SEAT - 13, DECK, jig.M3_PILOT_D), body) < 1e-6, (x, y)
+    above = block(60, 200, 50, 190, DECK + 0.1, SEAT)
+    play = parts["panel"].intersect(above).distance(body.intersect(above))
+    assert abs(play - jig.FIT) < 1e-4 and jig.FIT < LAP_GAP, play
+    grid = (60, 105, 143, 153, 175, 210), (50, 82, 120, 158, 190)
+    held = tiles(body, *grid, (BOTTOM - 1, jig.PLATE, -0.01, SEAT, jig.LEG_TOP + 1))
+    check_lift("jig", {**metal, **board}, held)
+    check_lift("tray", {**metal, **board}, tiles(parts["tray"], *grid, (BOTTOM - 1, FLOOR, -0.01, DECK, LIP + 1)))
+    # The sense pins stand in J6.
+    pins = [n for n, s in shunt.items() if bounds(s)[2] < 0]
+    assert len(pins) == 2
+    check_lift("PCB", {n: s for n, s in metal.items() if n not in pins}, board.values())
+    # A soldering iron reaches both joints up to 50 degrees from vertical.
+    for n in pins:
+        x0, y0, _, x1, y1, _ = bounds(shunt[n].intersect(block(100, 150, 100, 145, 0.4, 0.6)))
+        tall = -0.2 - BOTTOM
+        iron = cq.Solid.makeCone(0.01, tall * math.tan(math.radians(50)), tall,
+                                 cq.Vector((x0 + x1) / 2, (y0 + y1) / 2, -0.2), cq.Vector(0, 0, -1))
+        for other in (*held, *(s for k, s in metal.items() if k.startswith(("M10", "F1")))):
+            assert cad.clash(iron, other) < 1e-6, (n, "iron")
+    with tempfile.TemporaryDirectory() as work:
+        steep = cad.overhangs(cad.write_stl(cad.Pose(body).shape, Path(work) / "jig.stl", **STL))
+    assert not len(steep), np.round(steep[0], 3).tolist()
+    print(f"jig: panel play {play:.2f} mm, legs {jig.LEG_TOP - high:.2f} mm past the RADLOKs", flush=True)
+
+
 def main():
     if not __debug__:
         raise RuntimeError("Validation needs Python assertions")
@@ -718,6 +803,7 @@ def main():
     print("Clearances", report["gap_mm"], flush=True)
     print("Insert walls", [(r["group"], r["wall"]) for r in report["insert_walls_mm"]], flush=True)
     check_print(pieces)
+    check_jig(pieces, bolts, pcba)
     assert digest == cad.sha256(BOARD), "Board changed during the check"
     print("PASS")
 
