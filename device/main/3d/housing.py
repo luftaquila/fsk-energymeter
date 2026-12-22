@@ -180,7 +180,7 @@ SIDE_EXITS = {
 }
 # Single transition behind the card. Run level to the front corner through BT1.
 SIDE_STEP_Y = SIDE_EXITS["J3"][3] + 0.80
-ROD_D, BORE_D, ROD_LENGTH = 3.0, 3.2, 18.4
+ROD_D, BORE_D, ROD_LENGTH = 3.0, 3.2, 18.0
 ROD_END = SEAT - ROD_LENGTH
 GUIDE_BOTTOM = 4.8  # Clears the screw head and the card socket under the shroud.
 GUIDE_FRONT, GUIDE_REAR = min(y for _, y in GUIDES) - 2.4, max(y for _, y in GUIDES) + 2.4
