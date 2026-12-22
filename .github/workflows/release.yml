@@ -56,14 +56,7 @@ jobs:
           commit: ${{ github.sha }}
           tag: ${{ github.ref_name }}
           body: |
-            v2 hardware: the main meter and the wireless module.
+            See the [README](https://github.com/luftaquila/fsk-energymeter/blob/${{ github.ref_name }}/README.md) for the parts list and assembly steps.
 
-            * `fsk-energymeter-pcb.zip`: schematic PNG and JLCPCB files (Gerber and drill ZIP, BOM, CPL) for each board
-            * `fsk-energymeter-3d.zip`: housing STLs, assembly STEP files and the 3D viewer page for each board
-
-            Hand-soldered parts, not in the BOM or CPL:
-
-            * Main: J1 Molex 5569-04A2 (LV/CAN), J2 Molex 5569-02A2 (HV), J6 shunt sense pins
-            * Wireless: C34 Eaton KR-5R5V334-R supercapacitor, J6 Amphenol MSAS-05PMMR-SF7003 M12 connector
-
-            Main J5 and wireless J4 are USB service holes and stay unpopulated.
+            * `fsk-energymeter-pcb.zip` schematics and JLCPCB order files
+            * `fsk-energymeter-3d.zip` housing and soldering jig STLs, assembly STEP files and 3D viewer pages
