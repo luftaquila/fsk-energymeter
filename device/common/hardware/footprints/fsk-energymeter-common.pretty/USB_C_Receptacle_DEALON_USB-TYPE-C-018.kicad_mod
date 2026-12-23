@@ -30,12 +30,9 @@
  (pad "SH" thru_hole oval (at 4.325 3.7) (size 1.25 2.15) (drill oval 0.65 1.55) (layers "*.Cu" "*.Mask"))
  (fp_line (start -4.59 0.85) (end -4.59 2.5) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
  (fp_line (start 4.59 0.85) (end 4.59 2.5) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
- (fp_line (start -4.59 4.9) (end -4.59 6.4) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
- (fp_line (start 4.59 4.9) (end 4.59 6.4) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
- (fp_line (start -4.59 6.4) (end 4.59 6.4) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
  (fp_line (start -5.5 6.28) (end 5.5 6.28) (stroke (width 0.1) (type solid)) (layer "Dwgs.User"))
  (fp_text user "CONNECTOR FRONT" (at 0 8) (layer "Dwgs.User") (effects (font (size 1 1) (thickness .15))))
-	(model "${KIPRJMOD}/libraries/parts.3dshapes/USB_C_DEALON_USB-TYPE-C-018.step"
+	(model "${KIPRJMOD}/../../common/hardware/libraries/parts.3dshapes/USB_C_DEALON_USB-TYPE-C-018.step"
 		(offset (xyz 0 0 0))
 		(scale (xyz 1 1 1))
 		(rotate (xyz 0 0 0))

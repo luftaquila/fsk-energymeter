@@ -5424,7 +5424,7 @@
 			)
 		)
 	)
-	(footprint "fsk-energymeter-wireless:Ra_01SH"
+	(footprint "fsk-energymeter-common:Ra_01SH"
 		(layer "F.Cu")
 		(uuid "5fe0ecad-b3c2-5908-b226-8344eae0a4f8")
 		(at 162.07 95.65)
@@ -5860,7 +5860,7 @@
 			(uuid "872a6a0f-4b89-50e9-9ffb-d0c3581abf6b")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/libraries/parts.3dshapes/Ra_01SH.step"
+		(model "${KIPRJMOD}/../../common/hardware/libraries/parts.3dshapes/Ra_01SH.step"
 			(offset
 				(xyz 0 0 0)
 			)

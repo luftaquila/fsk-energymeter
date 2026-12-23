@@ -2451,7 +2451,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "fsk-energymeter-wireless:Ra-01SH"
+		(symbol "fsk-energymeter-common:Ra-01SH"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -10416,7 +10416,7 @@
 		)
 	)
 	(symbol
-		(lib_id "fsk-energymeter-wireless:Ra-01SH")
+		(lib_id "fsk-energymeter-common:Ra-01SH")
 		(at 367.03 100.33 0)
 		(unit 1)
 		(body_style 1)
@@ -10446,7 +10446,7 @@
 				)
 			)
 		)
-		(property "Footprint" "fsk-energymeter-wireless:Ra_01SH"
+		(property "Footprint" "fsk-energymeter-common:Ra_01SH"
 			(at 367.03 100.33 0)
 			(hide yes)
 			(show_name no)

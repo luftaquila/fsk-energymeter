@@ -1366,7 +1366,7 @@
 			)
 		)
 	)
-	(footprint "fsk-energymeter-main:USB_C_Receptacle_DEALON_USB-TYPE-C-018"
+	(footprint "fsk-energymeter-common:USB_C_Receptacle_DEALON_USB-TYPE-C-018"
 		(layer "F.Cu")
 		(uuid "0e49f937-a4c9-4738-addc-3c17832532d6")
 		(at 124.96 146.8)
@@ -1838,7 +1838,7 @@
 			(uuid "1d32785f-606a-4e68-a799-2297497bcb65")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/libraries/parts.3dshapes/USB_C_DEALON_USB-TYPE-C-018.step"
+		(model "${KIPRJMOD}/../../common/hardware/libraries/parts.3dshapes/USB_C_DEALON_USB-TYPE-C-018.step"
 			(offset
 				(xyz 0 0 0)
 			)

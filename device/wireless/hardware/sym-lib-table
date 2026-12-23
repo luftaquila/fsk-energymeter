@@ -1,5 +1,5 @@
 (sym_lib_table
   (version 7)
   (lib (name "fsk-energymeter-wireless")(type "KiCad")(uri "${KIPRJMOD}/libraries/fsk-energymeter-wireless.kicad_sym")(options "")(descr "Wireless module design study"))
-  (lib (name "fsk-energymeter-common")(type "KiCad")(uri "${KIPRJMOD}/../../common/hardware/libraries/fsk-energymeter-common.kicad_sym")(options "")(descr "Symbols shared by the main and wireless boards"))
+  (lib (name "fsk-energymeter-common")(type "KiCad")(uri "${KIPRJMOD}/../../common/hardware/libraries/fsk-energymeter-common.kicad_sym")(options "")(descr "Symbols shared by the main, wireless and controller boards"))
 )

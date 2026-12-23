@@ -2906,7 +2906,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "fsk-energymeter-main:PRTR5V0U2F"
+		(symbol "fsk-energymeter-common:PRTR5V0U2F"
 			(pin_names
 				(hide yes)
 			)
@@ -6679,7 +6679,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "fsk-energymeter-main:USB_C_DEALON_USB_TYPE_C_018"
+		(symbol "fsk-energymeter-common:USB_C_DEALON_USB_TYPE_C_018"
 			(pin_names
 				(offset 1.778)
 			)
@@ -6708,7 +6708,7 @@
 					)
 				)
 			)
-			(property "Footprint" "fsk-energymeter-main:USB_C_Receptacle_DEALON_USB-TYPE-C-018"
+			(property "Footprint" "fsk-energymeter-common:USB_C_Receptacle_DEALON_USB-TYPE-C-018"
 				(at 0 -5.08 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -22578,7 +22578,7 @@
 		)
 	)
 	(symbol
-		(lib_id "fsk-energymeter-main:USB_C_DEALON_USB_TYPE_C_018")
+		(lib_id "fsk-energymeter-common:USB_C_DEALON_USB_TYPE_C_018")
 		(at 382.27 171.45 0)
 		(unit 1)
 		(body_style 1)
@@ -22608,7 +22608,7 @@
 				)
 			)
 		)
-		(property "Footprint" "fsk-energymeter-main:USB_C_Receptacle_DEALON_USB-TYPE-C-018"
+		(property "Footprint" "fsk-energymeter-common:USB_C_Receptacle_DEALON_USB-TYPE-C-018"
 			(at 382.27 171.45 0)
 			(hide yes)
 			(show_name no)
@@ -24154,7 +24154,7 @@
 		)
 	)
 	(symbol
-		(lib_id "fsk-energymeter-main:PRTR5V0U2F")
+		(lib_id "fsk-energymeter-common:PRTR5V0U2F")
 		(at 339.09 173.99 0)
 		(unit 1)
 		(body_style 1)
