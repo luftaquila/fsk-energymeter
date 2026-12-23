@@ -78,22 +78,24 @@ Power-cycle the device to start a new recording.
 
 #### Wi-Fi
 
-Select the devices on the pit PC with the controller.
+The access point opens when the HV bus stays below 20 V for 5 seconds.
 
-Once authenticated, the devices stop recording and send the log files over Wi-Fi.
-
-The files are sent to the server or downloaded from the device's access point.
+1. Connect to `fsk-energymeter-<device ID>` with the Wi-Fi password of the device.
+2. Open [192.168.4.1](http://192.168.4.1) and start the extraction.
+    * The device stops recording and lists the log files.
+3. Download the log files, then resume recording.
+    * Recording resumes when the HV bus rises above 20 V.
 
 ### Configure the device
 
-In extraction mode, administrators can do the following over USB-C or the server.
+In extraction mode, administrators can do the following over USB-C or Wi-Fi.
 
 * Change settings
 * Store calibration values
 * Format the Micro SD card
 * Update the firmware
 
-The clock syncs automatically when connected to the PC or server.
+The clock syncs automatically with the PC or phone during the extraction.
 
 ### View data
 
