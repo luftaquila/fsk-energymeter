@@ -22,10 +22,13 @@ jobs:
           path: artifacts
       - name: Build release archives
         run: |
-          for board in main wireless; do
-            mkdir -p "fsk-energymeter-pcb/$board" "fsk-energymeter-3d/$board"
+          for board in main wireless controller; do
+            mkdir -p "fsk-energymeter-pcb/$board"
             cp "artifacts/fsk-energymeter-$board-schematic/fsk-energymeter-$board-schematic.png" "fsk-energymeter-pcb/$board/"
             cp -R "artifacts/fsk-energymeter-$board-pcb/gerbers" "fsk-energymeter-pcb/$board/"
+          done
+          for board in main wireless; do
+            mkdir -p "fsk-energymeter-3d/$board"
             cp artifacts/fsk-energymeter-$board-3d/*.stl artifacts/fsk-energymeter-$board-3d/*.stp \
               artifacts/fsk-energymeter-$board-3d/*.html "fsk-energymeter-3d/$board/"
           done

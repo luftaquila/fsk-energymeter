@@ -8,6 +8,7 @@ on:
       - 'device/common/hardware/**'
       - 'device/main/hardware/**'
       - 'device/wireless/hardware/**'
+      - 'device/controller/hardware/**'
       - '.github/workflows/kicad.yml'
   workflow_call:
   workflow_dispatch:
@@ -33,6 +34,9 @@ jobs:
           - device: wireless
             project: fsk-energymeter-wireless
             artifact: fsk-energymeter-wireless
+          - device: controller
+            project: fsk-energymeter-controller
+            artifact: fsk-energymeter-controller
     env: &paths
       HARDWARE: device/${{ matrix.device }}/hardware
       PROJECT: ${{ matrix.project }}
