@@ -63,7 +63,16 @@ WIRELESS = (
     ("CAN bus", 1.00, ("/CAN_H", "U3.7", "J6.4"), (("/CAN_L", "U3.6", "J6.5"),)),
     ("USB FS", 1.27, ("/USB_FS_DP", "U2.33", "J4.6"), (("/USB_FS_DM", "U2.32", "J4.1"),)),
 )
-GROUPS = {"fsk-energymeter-main": MAIN, "fsk-energymeter-wireless": WIRELESS}
+CONTROLLER = (
+    # As on the main board, D- reaches A7 through B7.
+    ("USB A", 1.50, ("/USB_DP", "U3.33", "J1.A6"), (("/USB_DM", "U3.32", "J1.A7"),)),
+    ("USB B", 1.27, ("/USB_DP", "U3.33", "J1.B6"), (("/USB_DM", "U3.32", "J1.B7"),)),
+)
+GROUPS = {
+    "fsk-energymeter-main": MAIN,
+    "fsk-energymeter-wireless": WIRELESS,
+    "fsk-energymeter-controller": CONTROLLER,
+}
 
 
 def xy(point):

@@ -288,6 +288,7 @@ The PCBs are KiCad 10 projects.
 
 * `device/main/hardware` meter PCB
 * `device/wireless/hardware` wireless module PCB
+* `device/controller/hardware` controller PCB
 * `device/common/hardware` shared libraries
 
 ### Housing
