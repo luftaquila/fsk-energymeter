@@ -20798,7 +20798,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "150R"
 			(at 214.63 224.79 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20841,7 +20841,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF1001T5E"
+		(property "MPN" "0603WAF1500T5E"
 			(at 214.63 218.44 90)
 			(hide yes)
 			(show_name no)
@@ -20852,7 +20852,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C21190"
+		(property "LCSC" "C22808"
 			(at 214.63 218.44 90)
 			(hide yes)
 			(show_name no)
@@ -20885,7 +20885,7 @@
 				)
 			)
 		)
-		(property "Electrical Value" "1k"
+		(property "Electrical Value" "150R"
 			(at 214.63 218.44 90)
 			(hide yes)
 			(show_name no)

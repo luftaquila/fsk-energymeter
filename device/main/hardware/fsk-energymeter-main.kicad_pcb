@@ -1868,7 +1868,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "150R"
 			(at 0 1.43 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -1914,7 +1914,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF1001T5E"
+		(property "MPN" "0603WAF1500T5E"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -1926,7 +1926,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C21190"
+		(property "LCSC" "C22808"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -1962,7 +1962,7 @@
 				)
 			)
 		)
-		(property "Electrical Value" "1k"
+		(property "Electrical Value" "150R"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
