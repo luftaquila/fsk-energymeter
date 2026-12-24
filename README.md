@@ -1,26 +1,35 @@
 # Formula Student Korea Electric Energy Meter
 
 <p align="center">
-  <img src=".github/assets/main-housing.png" width="45%">
-  &ensp;
-  <img src=".github/assets/main-pcb.png" width="45%">
+  <img src=".github/assets/main-housing.png" width="33%"><img src=".github/assets/wireless-housing.png" width="33%"><img src=".github/assets/controller-housing.png" width="33%">
 </p>
 
 For the previous version, see [v1](https://github.com/luftaquila/fsk-energymeter/tree/v1).
 
-## 0. Features
+1. [Main module](#1-main-module)
+2. [Wireless module](#2-wireless-module)
+3. [Controller](#3-controller)
+4. [Development](#4-development)
+5. [DISCLAIMER](#5-disclaimer)
+6. [LICENSE](#6-license)
+
+## 1. Main module
+
+<p align="center">
+  <img src=".github/assets/main-housing.png" width="49%"><img src=".github/assets/main-pcb.png" width="49%">
+</p>
 
 * Data recording to Micro SD
   * 665 Hz HV bus voltage and current
   * 100 Hz LV supply voltage
   * 1 Hz MCU temperature
-  * CAN Classic / FD (max 5 Mbps)
+  * CAN 2.0 A/B, CAN FD (max. 5 Mbps)
   * Real-world time of each record
 * Energy accumulation and violation check
 * Data extraction via USB-C HS and Wi-Fi
 * Web-based data viewer
 
-## 1. Specifications
+### 1-1. Specifications
 
 | | MIN | TYP | MAX | UNIT |
 |:-:|:-:|:-:|:-:|:-:|
@@ -31,17 +40,16 @@ For the previous version, see [v1](https://github.com/luftaquila/fsk-energymeter
 | HV bus current resolution | | 0.18 | | mA/LSB |
 | Record interval | 1.467 | 1.504 | 1.583 | ms |
 
-<sup>1</sup> 960 V full scale.
+<sup>1</sup> 960 V full scale.\
 <sup>2</sup> Nominal. ±1500 A full scale.
 
-## 2. Connectors
+### 1-2. Connectors
 
 | | LV | HV | HV current |
 |:-:|:-:|:-:|:-:|
 | Model | [Molex 5569-04A2 (39300040)](https://www.molex.com/en-us/products/part-detail/39300040) | [Molex 5569-02A2 (39300020)](https://www.molex.com/en-us/products/part-detail/39300020) | 2x [Amphenol RL9100-101-F1](https://www.amphenol-industrial.de/en/products/xev-connectors/radlok/male-receptacle-1-pole-rl9100101f1bk) |
 | Image | <img src=".github/assets/lv.png" width="300"> | <img src=".github/assets/hv.png" width="300"> | <img src=".github/assets/radlok.png" width="300"> |
 | Mate | [Molex 5557-04R (39012040)](https://www.molex.com/en-us/products/part-detail/39012040) | [Molex 5557-02R (39012020)](https://www.molex.com/en-us/products/part-detail/39012020) | [Amphenol RL01001 series](https://www.amphenol-industrial.de/en/products/xev-connectors/radlok) |
-| Pinout | 1: `LV` &ensp; 2: `GND`<br>3: `CANH` &ensp; 4: `CANL` | 1: `NC` &ensp; 2: `HV+` | |
 
 > [!CAUTION]
 > The device has no CAN termination resistor. Terminate the bus outside the device.
@@ -49,9 +57,9 @@ For the previous version, see [v1](https://github.com/luftaquila/fsk-energymeter
 > [!CAUTION]
 > The pinout differs from v1. Misconnection of the pins may cause permanent damage to the device.
 
-## 3. Usage
+### 1-3. Usage
 
-### Record data
+#### Record data
 
 Power the device with LV or USB.
 
@@ -66,9 +74,7 @@ The LEDs show the state of the device.
 | 1 Hz blink | Extraction mode | Some data lost |
 | 4 Hz blink | Recording | Rule violation detected |
 
-### Extract data
-
-#### USB
+#### Extract data over USB
 
 Connect the USB-C port of the device to a PC.
 
@@ -76,7 +82,7 @@ The device stops recording and appears as a read-only USB drive with the log fil
 
 Power-cycle the device to start a new recording.
 
-#### Wi-Fi
+#### Extract data over Wi-Fi
 
 The access point opens when the HV bus stays below 20 V for 5 seconds.
 
@@ -86,7 +92,7 @@ The access point opens when the HV bus stays below 20 V for 5 seconds.
 3. Download the log files, then resume recording.
     * Recording resumes when the HV bus rises above 20 V.
 
-### Configure the device
+#### Configure the device
 
 In extraction mode, administrators can do the following over USB-C or Wi-Fi.
 
@@ -97,7 +103,7 @@ In extraction mode, administrators can do the following over USB-C or Wi-Fi.
 
 The clock syncs automatically with the PC or phone during the extraction.
 
-### View data
+#### View data
 
 Open the log file in the viewer to see graphs, statistics, and rule check results.
 
@@ -106,9 +112,9 @@ The viewer is a single HTML file that also works offline.
 > [!NOTE]
 > The v1 logs can be opened only in the v1 viewer.
 
-## 4. DIY
+### 1-4. DIY
 
-### Bill of materials
+#### Bill of materials
 
 <details>
 <summary>Parts list</summary>
@@ -136,7 +142,7 @@ The viewer is a single HTML file that also works offline.
 
 </details>
 
-### Build hardware
+#### Build hardware
 
 1. Download `fsk-energymeter-pcb.zip` from the [latest release](https://github.com/luftaquila/fsk-energymeter/releases/latest) and extract it.
 2. Place a JLCPCB PCBA (SMT) order using the GERBER, BOM and CPL files at the *main/gerbers/* directory.
@@ -146,7 +152,7 @@ The viewer is a single HTML file that also works offline.
     * MY-927-01 CR927 socket
 4. Insert the CR927 battery and the Micro SD card into the meter PCB.
 
-### Final assembly
+#### Final assembly
 
 1. Download `fsk-energymeter-3d.zip` from the [latest release](https://github.com/luftaquila/fsk-energymeter/releases/latest) and extract it.
 2. 3d-print `main-tray.stl`, `main-panel.stl`, `main-cover.stl` and `main-jig.stl`.
@@ -159,19 +165,17 @@ The viewer is a single HTML file that also works offline.
 9. Move the soldered assembly from the jig to the tray, and fasten the PCB, panel and cover.
 10. Insert the PMMA rods into the cover.
 
-### Upload firmware
+#### Upload firmware
 
 1. Unscrew and remove the cover.
 2. Connect a USB cable to the `D-`, `D+`, `5V` and `⏚` holes of the device.
 3. Hold `BT` low and pull `EN` low briefly to enter the download mode.
 4. Flash the firmware over USB.
 
-## 5. Wireless module
+## 2. Wireless module
 
 <p align="center">
-  <img src=".github/assets/wireless-housing.png" width="45%">
-  &ensp;
-  <img src=".github/assets/wireless-pcb.png" width="45%">
+  <img src=".github/assets/wireless-housing.png" width="49%"><img src=".github/assets/wireless-pcb.png" width="49%">
 </p>
 
 * Live telemetry over LoRa
@@ -183,7 +187,7 @@ The viewer is a single HTML file that also works offline.
   * Recording and communication status
 * Remote emergency stop
 
-### Specifications
+### 2-1. Specifications
 
 | | MIN | TYP | MAX | UNIT |
 |:-:|:-:|:-:|:-:|:-:|
@@ -193,20 +197,19 @@ The viewer is a single HTML file that also works offline.
 | LoRa transmit power (EIRP) | | | 25 | mW |
 | Telemetry interval | | 3.1 | | s |
 
-### Connectors
+### 2-2. Connectors
 
 | | M12 |
 |:-:|:-:|
 | Model | [Amphenol LTW MSAS-05PMMR-SF7003](https://amphenolltw.com/product-info/M-Series/M-Series.M12.ACode/MSAS-05PMMR-SF7003.html)<br>(or [M12A-05PMMR-SF7003](https://amphenolltw.com/product-info/M-Series/M-Series.M12.ACode/M12A-05PMMR-SF7003.html)) |
 | Image | <img src=".github/assets/m12.png" width="300"> |
-| Pinout | 1: `KILL` &ensp; 2: `LV` &ensp; 3: `GND`<br>4: `CANH` &ensp; 5: `CANL` |
 
 `KILL` is an open-collector output for the vehicle shutdown circuit, pulled to `GND` during a stop.
 
 > [!CAUTION]
 > The wireless module has no CAN termination resistor. Terminate the bus outside the module.
 
-### Usage
+### 2-3. Usage
 
 #### Live telemetry
 
@@ -214,11 +217,11 @@ The wireless module sends the telemetry to the pit every 3.1 s.
 
 #### Remote emergency stop
 
-The officials and the team can stop the vehicle from their own PC with the controller.
+The team can stop the vehicle with the controller.
 
 Once the command is authenticated, `KILL` turns on and stays on until every stop is released.
 
-### DIY
+### 2-4. DIY
 
 #### Bill of materials
 
@@ -265,9 +268,102 @@ Once the command is authenticated, `KILL` turns on and stays on until every stop
 3. Hold `BT` low and pull `EN` low briefly to enter the download mode.
 4. Flash the firmware over USB.
 
-## 6. Controller
+## 3. Controller
 
-## 7. Development
+<p align="center">
+  <img src=".github/assets/controller-housing.png" width="49%"><img src=".github/assets/controller-pcb.png" width="49%">
+</p>
+
+* Remote emergency stop
+* Live telemetry reception over LoRa
+* Powered by an 18650 cell or USB-C
+
+### 3-1. Specifications
+
+| | MIN | TYP | MAX | UNIT |
+|:-:|:-:|:-:|:-:|:-:|
+| LoRa frequency | | 923.3 | | MHz |
+| LoRa bandwidth | | 250 | | kHz |
+| LoRa transmit power (EIRP) | | | 25 | mW |
+
+### 3-2. Usage
+
+#### Remote emergency stop
+
+1. Turn on the power switch.
+2. Press the emergency stop button to stop the vehicles.
+3. Release the button to cancel the stop.
+
+The LEDs show the state of the controller.
+
+| | Green | Red |
+|:-:|:-:|:-:|
+| Off | Power off | No stop |
+| Steady | Receiving telemetry | Stop confirmed |
+| 1 Hz blink | No telemetry | Cancel not confirmed |
+| 4 Hz blink | Low battery | Stop not confirmed |
+
+> [!CAUTION]
+> The controller can stop only vehicles in radio range with telemetry received.
+
+#### Live telemetry
+
+When the USB-C port is connected to a PC, the controller sends the received telemetry to the PC.
+
+> [!NOTE]
+> The 18650 cell is not charged over USB.
+
+### 3-3. DIY
+
+#### Bill of materials
+
+<details>
+<summary>Parts list</summary>
+
+| Part | Model | Quantity |
+|:-:|:-:|:-:|
+| Emergency stop button | LAY37 or LA155, 22mm, NC contact | 1 |
+| Power switch | MTS-102 toggle switch | 1 |
+| Battery holder | 1S 18650 holder, 75 * 21.5 * 20.5mm | 1 |
+| LoRa antenna | 915 MHz band, SMA male | 1 |
+| Antenna cable | U.FL to SMA female, 100mm | 1 |
+| Bolt | M2.5 * 8mm | 3 |
+| Bolt | M3 * 8mm | 4 |
+| Bolt | M2.5 * 6mm countersunk (or double-sided tape) | 1 |
+| LED light guide | Ø3 * 17mm PMMA rod | 2 |
+| Battery | 18650 | 1 |
+
+</details>
+
+#### Build hardware
+
+1. Download `fsk-energymeter-pcb.zip` from the [latest release](https://github.com/luftaquila/fsk-energymeter/releases/latest) and extract it.
+2. Place a JLCPCB PCBA (SMT) order using the GERBER, BOM and CPL files at the *controller/gerbers/* directory.
+3. Solder the wires of following parts manually after the PCB arrives.
+    * Battery holder to `BATTERY`, red to `+` and black to `-`
+    * Power switch to `POWER`
+    * NC contact of the emergency stop button to `E-STOP`
+
+#### Final assembly
+
+1. Download `fsk-energymeter-3d.zip` from the [latest release](https://github.com/luftaquila/fsk-energymeter/releases/latest) and extract it.
+2. 3d-print `controller-tray.stl` and `controller-lid.stl`.
+3. Fasten the power switch and the battery holder to the tray.
+4. Fasten the PCB to the tray with the M2.5 * 8mm bolts.
+5. Fasten the emergency stop button and the SMA connector of the antenna cable to the lid.
+6. Connect the antenna cable to `LoRa` of the PCB.
+7. Insert the PMMA rods into the lid.
+8. Insert the 18650 cell, and fasten the lid with the M3 bolts.
+9. Connect the LoRa antenna.
+
+#### Upload firmware
+
+1. Unscrew and remove the lid.
+2. Connect the USB-C port of the controller to a PC.
+3. Hold `BT` low and pull `EN` low briefly to enter the download mode.
+4. Flash the firmware over USB.
+
+## 4. Development
 
 > [!NOTE]
 > This section is *NOT REQUIRED* in general, and is for developers.
@@ -275,14 +371,14 @@ Once the command is authenticated, `KILL` turns on and stays on until every stop
 <details>
 <summary>click to expand</summary>
 
-### Clone the repository
+### 4-1. Clone the repository
 
 ```sh
 git clone https://github.com/luftaquila/fsk-energymeter.git --recursive
 cd fsk-energymeter
 ```
 
-### Hardware
+### 4-2. Hardware
 
 The PCBs are KiCad 10 projects.
 
@@ -291,7 +387,7 @@ The PCBs are KiCad 10 projects.
 * `device/controller/hardware` controller PCB
 * `device/common/hardware` shared libraries
 
-### Housing
+### 4-3. Housing
 
 #### Prerequisites
 
@@ -300,17 +396,24 @@ The PCBs are KiCad 10 projects.
 
 #### Build
 
+Set `DEVICE` to `main`, `wireless` or `controller`.
+
 ```sh
-uv run --python 3.12 device/main/3d/housing.py    # STL
-uv run --python 3.12 device/main/3d/jig.py        # soldering jig STL
-uv run --python 3.12 device/main/3d/assembly.py   # assembly STEP
-uv run --python 3.12 device/main/3d/validate.py   # check
-sh device/common/3d/viewer/build.sh main          # 3D viewer page
+DEVICE=main
+uv run --python 3.12 device/$DEVICE/3d/housing.py    # STL
+uv run --python 3.12 device/$DEVICE/3d/assembly.py   # assembly STEP
+uv run --python 3.12 device/$DEVICE/3d/validate.py   # check
+sh device/common/3d/viewer/build.sh $DEVICE          # 3D viewer page
 ```
 
-Replace `main` with `wireless` for the wireless module, and run `mounts.py` instead of `jig.py`.
+The main module and the wireless module have additional parts.
 
-### Log viewer
+```sh
+uv run --python 3.12 device/main/3d/jig.py          # soldering jig STL
+uv run --python 3.12 device/wireless/3d/mounts.py   # vehicle mount STL
+```
+
+### 4-4. Log viewer
 
 #### Prerequisites
 
@@ -332,13 +435,13 @@ npm run build:single # single file html build
 
 </details>
 
-## 8. DISCLAIMER
+## 5. DISCLAIMER
 
 > [!IMPORTANT]
-> 차량기술규정 및 출력제한 위반 여부는 대회장에서 제공하는 공식 에너지미터로만 판단합니다.
+> 차량기술규정 및 출력제한 위반 여부는 대회장에서 제공하는 공식 에너지미터로만 판단합니다.\
 > 비공식 에너지미터는 차량 제작 시 참고용으로만 사용해야 하며, 대회 중에는 사용할 수 없습니다.
 
-## 9. LICENSE
+## 6. LICENSE
 
 For non-commercial use only:
 
