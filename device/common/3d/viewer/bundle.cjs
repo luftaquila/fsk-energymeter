@@ -1,4 +1,4 @@
-// Bundle the 3D page of one product: node bundle.cjs <main|wireless> <model.glb> <page.html>
+// Bundle the 3D page of one product: node bundle.cjs <main|wireless|controller> <model.glb> <page.html>
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
@@ -7,7 +7,7 @@ const esbuild = require('esbuild');
 const [product, source, output] = process.argv.slice(2);
 const dir = path.join(__dirname, product ?? '');
 if (!product || !source?.endsWith('.glb') || !output || !fs.existsSync(path.join(dir, 'page.js'))) {
-  throw new Error('Usage: node bundle.cjs <main|wireless> <model.glb> <page.html>');
+  throw new Error('Usage: node bundle.cjs <main|wireless|controller> <model.glb> <page.html>');
 }
 const model = zlib.gzipSync(fs.readFileSync(source), {level: 5}).toString('base64');
 
