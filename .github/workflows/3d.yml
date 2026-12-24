@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [main, wireless]
+        device: [main, wireless, controller]
     env:
       DEVICE: ${{ matrix.device }}
     steps:
@@ -42,11 +42,10 @@ jobs:
       - name: Build housing STLs
         run: |
           uv run --python 3.12 "device/$DEVICE/3d/housing.py" --out 3d
-          if [ "$DEVICE" = wireless ]; then
-            uv run --python 3.12 device/wireless/3d/mounts.py --out 3d
-          else
-            uv run --python 3.12 device/main/3d/jig.py --out 3d
-          fi
+          case "$DEVICE" in
+            main) uv run --python 3.12 device/main/3d/jig.py --out 3d ;;
+            wireless) uv run --python 3.12 device/wireless/3d/mounts.py --out 3d ;;
+          esac
 
       - name: Build the assembly STEP
         run: uv run --python 3.12 "device/$DEVICE/3d/assembly.py" --out 3d
