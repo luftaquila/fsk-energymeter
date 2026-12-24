@@ -7,6 +7,8 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 const $ = id => document.getElementById(id);
+// The layers of PCBA, as pcba.py names them; its other parts are components.
+const BOARD_LAYERS = new Set(['Tracks', 'Pads', 'Vias', 'Substrate', 'Front_legend', 'Back_legend']);
 // World directions of the fixed views; the page models keep y up.
 const VIEWS = [['위', [0, 1, 1e-4]], ['앞', [0, 0, 1]], ['옆', [1, 0, 0]], ['등각', [1, 1, 1]]];
 
@@ -144,7 +146,7 @@ export function start(product) {
         if (!mesh.isMesh) return;
         let part = root;
         if (mesh !== root && several) for (part = mesh; part.parent !== root;) part = part.parent;
-        const item = hooks.item(root, part, mesh);
+        const item = root.name !== 'PCBA' ? hooks.item(root, part, mesh) : BOARD_LAYERS.has(part.name) ? 'pcb' : 'components';
         if (!itemLabel[item]) throw new Error(`No transparency item for ${root.name}/${part.name}`);
         const copyKey = item + ':' + mesh.material.uuid;
         if (!copies.has(copyKey)) copies.set(copyKey, mesh.material.clone());

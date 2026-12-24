@@ -2,8 +2,7 @@
 
 // Camera of the assembled module; frame() below widens it as the parts spread out sideways.
 const FRAME = {direction: [-165, 36, 365], height: 332, width: 165, target: [0, 84, -4]};
-const BOARD_LAYERS = new Set(['Tracks', 'Pads', 'Vias', 'Substrate', 'Front_legend', 'Back_legend']);
-// Transparency item of each root; the board's are in item() below and the mount parts' in MOUNT.
+// Transparency item of each root; the mount parts' are in MOUNT.
 const ITEM = {LID: 'cover', TRAY: 'tray', SEAL: 'seal'};
 // The GPS patch and the LoRa whip with their SMA, cables and plugs.
 for (const name of ['GNSS_BASE', 'GNSS_LNA', 'GNSS_FACE', 'GNSS_CERAMIC', 'GNSS_PLUG', 'GNSS_lead', 'RF_coax', 'RF_PLUG',
@@ -46,12 +45,8 @@ export default {
   frame: FRAME,
   explode: EXPLODE,
   setup({model}) {
-    const pcba = model.getObjectByName('PCBA');
     return {
-      item(root, part) {
-        if (root === pcba) return BOARD_LAYERS.has(part.name) ? 'pcb' : 'components';
-        return ITEM[root.name];
-      },
+      item: root => ITEM[root.name],
       // Only the chosen mount shows.
       layout({variant}) {
         return {hidden: new Set(model.children.filter(root => (mountOf(root.name) ?? variant) !== variant))};

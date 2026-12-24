@@ -25,7 +25,6 @@ export default {
   setup() {
     return {
       item(root, part) {
-        if (root.name === 'PCBA') return part.name.startsWith('PCB_') ? 'pcb' : 'components';
         if (root.name === 'COVER') return part.name.startsWith('PMMA_') ? 'rods' : 'cover';
         return /^M\d/.test(root.name) ? 'fasteners' : ITEM[root.name];
       },
